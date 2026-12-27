@@ -1,0 +1,10 @@
+{"id": "template-en", "text": "My manager did not reply for two hours.", "summary": "The user is waiting for a reply."}
+{"id": "missed-bus", "text": "I missed the bus and will be late to the meeting.", "summary": "The user will be late after missing the bus."}
+{"id": "quiet-friend", "text": "My friend has not answered my message since yesterday.", "summary": "The user is waiting for a friend to reply."}
+{"id": "exam-night", "text": "The exam is tomorrow and I have not finished the last chapter.", "summary": "The user still has exam material left to study."}
+{"id": "noisy-room", "text": "The neighbors are loud and I cannot focus on my work.", "summary": "Noise is making it hard for the user to work."}
+{"id": "short-sleep", "text": "I slept four hours and I have a full day of calls.", "summary": "The user is starting a busy day after little sleep."}
+{"id": "lost-keys", "text": "I cannot find my keys and I need to leave in ten minutes.", "summary": "The user is looking for keys before leaving soon."}
+{"id": "plan-change", "text": "They moved the appointment to Friday and I already planned Thursday.", "summary": "The appointment change conflicts with the user's plan."}
+{"id": "empty-fridge", "text": "I got home late and there is almost no food in the fridge.", "summary": "The user got home late and has little food left."}
+{"id": "slow-reply", "text": "I sent the draft this morning and nobody has commented yet.", "summary": "The user is waiting for comments on a draft."}

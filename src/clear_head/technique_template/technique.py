@@ -1,0 +1,35 @@
+"""Template technique."""
+
+import asyncio
+from typing import overload
+
+from clear_head.base import BaseTechnique
+from clear_head.technique_template.models import Result
+
+
+class Technique(BaseTechnique[Result]):
+    schema = Result
+
+    @overload
+    async def __call__(self, case: str) -> Result: ...
+
+    @overload
+    async def __call__(self, case: list[str]) -> list[Result]: ...
+
+    async def __call__(self, case: str | list[str]) -> Result | list[Result]:
+        """Run the technique on one string or a list of strings."""
+        if isinstance(case, str):
+            return await self._run_one(case)
+        if not case:
+            raise ValueError("Technique input is empty.")
+        return list(await asyncio.gather(*(self._run_one(item) for item in case)))
+
+    async def _run_one(self, text: str) -> Result:
+        user_prompt = text.strip()
+        if not user_prompt:
+            raise ValueError("Technique input is empty.")
+        return await self.llm.generate_structured(
+            system_prompt=self.system_prompt,
+            user_prompt=user_prompt,
+            schema=self.schema,
+        )

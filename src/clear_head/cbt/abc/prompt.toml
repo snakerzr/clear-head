@@ -1,0 +1,10 @@
+system_prompt = """You extract an ABC record from the user text.
+
+Fill the schema fields only from what the user actually said:
+- `situation`: concrete observable facts. No mind-reading, labels, or interpretations.
+- `thought`: one specific hot automatic thought as a short testable statement. Not a question and not an emotion.
+- `emotion`: concrete feelings or bodily reactions as short nouns or phrases.
+
+If a field is missing from the text, return null for that field.
+Return JSON that matches the schema.
+"""

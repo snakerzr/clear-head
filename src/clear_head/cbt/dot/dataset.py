@@ -1,0 +1,158 @@
+"""Diagnosis of Thought dataset."""
+
+import json
+from urllib.request import urlopen
+
+from clear_head.base import BaseDataset
+from clear_head.cbt.dot.models import Case, DistortionId
+
+THINKING_TRAPS_URL = (
+    "https://raw.githubusercontent.com/behavioral-data/Cognitive-Reframing/"
+    "main/data/thinking_traps.jsonl"
+)
+CBT_BENCH_DISTORTIONS_URL = (
+    "https://huggingface.co/datasets/Psychotherapy-LLM/CBT-Bench/"
+    "resolve/main/distortions_test.json"
+)
+
+_LABEL_TO_CODE: dict[str, DistortionId] = {
+    "all-or-nothing thinking": DistortionId.AON,
+    "all or nothing thinking": DistortionId.AON,
+    "catastrophizing": DistortionId.CAT,
+    "catastrophising": DistortionId.CAT,
+    "magnification": DistortionId.CAT,
+    "disqualifying the positive": DistortionId.DQP,
+    "emotional reasoning": DistortionId.EMR,
+    "fortune telling": DistortionId.FTL,
+    "fortune-telling": DistortionId.FTL,
+    "labeling": DistortionId.LBL,
+    "labelling": DistortionId.LBL,
+    "mental filter": DistortionId.MFL,
+    "mind reading": DistortionId.MDR,
+    "overgeneralization": DistortionId.OVG,
+    "overgeneralisation": DistortionId.OVG,
+    "overgeneralizing": DistortionId.OVG,
+    "personalization": DistortionId.PRS,
+    "personalisation": DistortionId.PRS,
+    "personalizing": DistortionId.PRS,
+    "should statements": DistortionId.SHD,
+}
+
+
+class Dataset(BaseDataset[Case]):
+    """Load the DoT synthetic or external dataset as validated ``Case`` instances.
+
+    Supported external datasets (downloaded at runtime, never committed here):
+    - ``thinking-traps``: Sharma et al. (ACL 2023), CC BY-NC-ND 4.0.
+    - ``cbt-cd``: CBT-Bench (NAACL 2025), CC BY-NC 4.0.
+    """
+
+    schema = Case
+
+    @classmethod
+    def _fetch_text(cls, url: str) -> str:
+        with urlopen(url, timeout=30) as response:
+            return response.read().decode("utf-8")
+
+    @classmethod
+    def load_external(cls, name: str) -> list[dict[str, object]]:
+        """Download and map an external dataset named in ``card.md``."""
+        if name == "thinking-traps":
+            return cls._load_thinking_traps()
+        if name == "cbt-cd":
+            return cls._load_cbt_cd()
+        if name == "therapistqa":
+            raise NotImplementedError(
+                "Dataset 'therapistqa' is hosted on Kaggle and requires Kaggle "
+                "authentication; automatic download is not implemented."
+            )
+        if name == "patternreframe":
+            raise NotImplementedError(
+                "Dataset 'patternreframe' requires ParlAI (`parlai display_data -t "
+                "reframe_thoughts`); automatic download is not implemented."
+            )
+        raise ValueError(f"Unknown dataset: {name}")
+
+    @classmethod
+    def _load_thinking_traps(cls) -> list[dict[str, object]]:
+        raw = cls._fetch_text(THINKING_TRAPS_URL)
+        grouped: dict[str, list[str]] = {}
+        for row in cls.parse_jsonl(raw):
+            prompt = str(row.get("prompt") or "").strip()
+            if prompt.endswith("->"):
+                prompt = prompt[:-2].strip()
+            completion = str(row.get("completion") or "").strip().lower()
+            if not prompt or not completion:
+                continue
+            grouped.setdefault(prompt, []).append(completion)
+
+        rows: list[dict[str, object]] = []
+        for idx, (text, labels) in enumerate(grouped.items(), start=1):
+            codes: list[DistortionId] = []
+            has_not_distorted = False
+            for label in labels:
+                if label == "not distorted":
+                    has_not_distorted = True
+                    continue
+                code = _LABEL_TO_CODE.get(label)
+                if code is not None and code not in codes:
+                    codes.append(code)
+
+            if not codes and not has_not_distorted:
+                # Skip rows whose only labels (e.g. Blaming, Comparing) do not
+                # map to the 11 Burns codes so we do not mislabel them as non-distorted.
+                continue
+
+            rows.append(
+                {
+                    "id": f"thinking-traps-{idx}",
+                    "text": text,
+                    "has_distortion": bool(codes),
+                    "distortions": codes,
+                }
+            )
+        if not rows:
+            raise ValueError("External dataset 'thinking-traps' is empty.")
+        return rows
+
+    @classmethod
+    def _load_cbt_cd(cls) -> list[dict[str, object]]:
+        raw = cls._fetch_text(CBT_BENCH_DISTORTIONS_URL)
+        items = json.loads(raw)
+        if not isinstance(items, list):
+            raise ValueError("Expected a JSON list for 'cbt-cd'.")
+
+        rows: list[dict[str, object]] = []
+        for idx, item in enumerate(items, start=1):
+            if not isinstance(item, dict):
+                continue
+            situation = str(item.get("situation") or "").strip()
+            thoughts = str(item.get("thoughts") or "").strip()
+            parts: list[str] = []
+            if situation:
+                parts.append(f"Situation: {situation}")
+            if thoughts:
+                parts.append(f"Thoughts: {thoughts}")
+            text = "\n".join(parts) or str(item.get("ori_text") or "").strip()
+            if not text:
+                continue
+
+            raw_labels = item.get("distortions") or []
+            codes: list[DistortionId] = []
+            for label in raw_labels:
+                code = _LABEL_TO_CODE.get(str(label).strip().lower())
+                if code is not None and code not in codes:
+                    codes.append(code)
+
+            row_id = str(item.get("id") or idx)
+            rows.append(
+                {
+                    "id": f"cbt-cd-{row_id}",
+                    "text": text,
+                    "has_distortion": bool(codes),
+                    "distortions": codes,
+                }
+            )
+        if not rows:
+            raise ValueError("External dataset 'cbt-cd' is empty.")
+        return rows
