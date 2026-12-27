@@ -44,12 +44,14 @@ Implements Diagnosis of Thought (Chen et al., EMNLP 2023) over 11 Burns cognitiv
 
 ```python
 import asyncio
+from openai import AsyncOpenAI
 from clear_head.cbt.dot import Technique
 from clear_head.llm.openai import OpenAILLMClient
 
 
 async def main() -> None:
-    async with OpenAILLMClient(model="gpt-6-luna") as llm:
+    async with AsyncOpenAI() as client:
+        llm = OpenAILLMClient(client=client, model="gpt-6-luna")
         result = await Technique(llm)(
             "My manager didn't reply for two hours, so I'm definitely getting fired."
         )
@@ -77,12 +79,14 @@ Extracts observable situation (A), hot automatic thought (B), and emotion (C) wi
 
 ```python
 import asyncio
+from openai import AsyncOpenAI
 from clear_head.cbt.abc import Technique as ABCTechnique
 from clear_head.llm.openai import OpenAILLMClient
 
 
 async def main() -> None:
-    async with OpenAILLMClient(model="gpt-6-luna") as llm:
+    async with AsyncOpenAI() as client:
+        llm = OpenAILLMClient(client=client, model="gpt-6-luna")
         abc = await ABCTechnique(llm)(
             "My manager did not reply for two hours. I think I am getting fired. I feel anxious."
         )
@@ -98,12 +102,14 @@ Extracts points that support a hot thought and points that contradict or soften 
 
 ```python
 import asyncio
+from openai import AsyncOpenAI
 from clear_head.cbt.evidence import Technique as EvidenceTechnique
 from clear_head.llm.openai import OpenAILLMClient
 
 
 async def main() -> None:
-    async with OpenAILLMClient(model="gpt-6-luna") as llm:
+    async with AsyncOpenAI() as client:
+        llm = OpenAILLMClient(client=client, model="gpt-6-luna")
         evidence = await EvidenceTechnique(llm)(
             "I think I am getting fired. The only support is two hours of silence. "
             "He was in meetings yesterday, and a late reply last month was fine."
@@ -120,12 +126,14 @@ Generates a first-person reframed thought (`ReframeData`) using retrieval-enhanc
 
 ```python
 import asyncio
+from openai import AsyncOpenAI
 from clear_head.cbt.reframe import Technique as ReframeTechnique
 from clear_head.llm.openai import OpenAILLMClient
 
 
 async def main() -> None:
-    async with OpenAILLMClient(model="gpt-6-luna") as llm:
+    async with AsyncOpenAI() as client:
+        llm = OpenAILLMClient(client=client, model="gpt-6-luna")
         reframed = await ReframeTechnique(llm)(
             "I participated in a hackathon and I lost. I'll never become a successful programmer."
         )

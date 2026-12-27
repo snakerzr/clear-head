@@ -15,7 +15,6 @@ from clear_head.llm import (
     LLMError,
     LLMRefusalError,
     LLMStructuredOutputError,
-    RetryPolicy,
 )
 
 
@@ -40,7 +39,6 @@ def test_subpackages_export_current_public_names() -> None:
     assert LLMError is not None
     assert LLMRefusalError is not None
     assert LLMStructuredOutputError is not None
-    assert RetryPolicy is not None
     assert ABCData is not None
     assert ABCTechnique is not None
     assert DistortionId is not None

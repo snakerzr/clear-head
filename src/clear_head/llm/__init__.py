@@ -3,7 +3,6 @@ from clear_head.llm.base import (
     LLMError,
     LLMRefusalError,
     LLMStructuredOutputError,
-    RetryPolicy,
 )
 
 __all__ = [
@@ -11,5 +10,4 @@ __all__ = [
     "LLMError",
     "LLMRefusalError",
     "LLMStructuredOutputError",
-    "RetryPolicy",
 ]
