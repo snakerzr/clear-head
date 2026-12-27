@@ -36,7 +36,7 @@ pip install clear-head
 
 ## Quickstart
 
-Set `OPENAI_API_KEY` (or pass `api_key` and `base_url` explicitly for OpenRouter, Ollama, vLLM, etc. — see [docs/integrating.md](https://github.com/snakerzr/clear-head/blob/main/docs/integrating.md)).
+Set `OPENAI_API_KEY` (or pass `api_key` and `base_url` explicitly for OpenRouter, Ollama, vLLM, etc. — see [docs/integrating.md](https://github.com/snakerzr/clear-head/blob/main/docs/integrating.md)). For interactive Jupyter notebooks (OpenRouter quickstart and a prompt-tuning pipeline), see [examples/](https://github.com/snakerzr/clear-head/tree/main/examples).
 
 ### Diagnosis of Thought (`clear_head.cbt.dot`)
 
