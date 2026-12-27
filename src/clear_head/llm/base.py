@@ -1,6 +1,6 @@
 from abc import ABC, abstractmethod
 
-from pydantic import BaseModel, Field
+from pydantic import BaseModel
 
 
 class LLMError(Exception):
@@ -15,22 +15,8 @@ class LLMStructuredOutputError(LLMError):
     """Model failed to return valid structured output."""
 
 
-class RetryPolicy(BaseModel):
-    """SDK retry count and request timeout in seconds."""
-
-    max_retries: int = Field(default=2, ge=0)
-    timeout: float | None = Field(default=30.0, gt=0.0)
-
-
 class LLMClient(ABC):
-    """Base interface for LLM providers.
-
-    Subclasses should honor ``self.retry_policy`` (``max_retries`` and
-    ``timeout``) via their underlying SDK.
-    """
-
-    def __init__(self, *, retry_policy: RetryPolicy | None = None) -> None:
-        self.retry_policy = retry_policy or RetryPolicy()
+    """Base interface for LLM providers."""
 
     @abstractmethod
     async def generate_structured[T: BaseModel](
