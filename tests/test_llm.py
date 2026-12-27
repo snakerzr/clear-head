@@ -94,25 +94,16 @@ def _validation_error() -> ValidationError:
 
 
 @pytest.fixture
-def make_openai_client(monkeypatch: pytest.MonkeyPatch):
-    created: list[FakeCompletions] = []
-
-    class _SDK:
-        def __init__(self, **kwargs: object) -> None:
-            del kwargs
-            completions = FakeCompletions()
-            self._completions = completions
-            self.chat = SimpleNamespace(completions=completions)
-            created.append(completions)
-
-        async def close(self) -> None:
-            self._completions.closed = True
-
-    monkeypatch.setattr("clear_head.llm.openai.AsyncOpenAI", _SDK)
-
+def make_openai_client():
     def factory(**kwargs: Any) -> tuple[OpenAILLMClient, FakeCompletions]:
-        client = OpenAILLMClient(model="test-model", **kwargs)
-        return client, created[-1]
+        completions = FakeCompletions()
+        sdk = SimpleNamespace(chat=SimpleNamespace(completions=completions))
+        client = OpenAILLMClient(
+            client=cast(AsyncOpenAI, sdk),
+            model="test-model",
+            **kwargs,
+        )
+        return client, completions
 
     return factory
 
@@ -206,39 +197,6 @@ def test_generate_structured_passes_extra_body_when_configured(
     )
     assert result.name == "ok"
     assert completions.parse_calls[0]["extra_body"] == extra
-
-
-def test_context_manager_closes_owned_client_only(make_openai_client) -> None:
-    client, completions = make_openai_client()
-
-    async def run_owned() -> None:
-        async with client:
-            pass
-
-    asyncio.run(run_owned())
-    assert completions.closed is True
-
-    closed_external: list[str] = []
-
-    class _ExternalSDK:
-        def __init__(self) -> None:
-            self.chat = SimpleNamespace(completions=FakeCompletions())
-
-        async def close(self) -> None:
-            closed_external.append("closed")
-
-    external_sdk = _ExternalSDK()
-    wrapped = OpenAILLMClient(
-        model="test-model",
-        client=cast(AsyncOpenAI, external_sdk),
-    )
-
-    async def run_external() -> None:
-        async with wrapped:
-            pass
-
-    asyncio.run(run_external())
-    assert closed_external == []
 
 
 def test_unsupported_json_schema_raises_llm_error(make_openai_client) -> None:

@@ -1,7 +1,5 @@
 from __future__ import annotations
 
-from types import TracebackType
-
 from openai import AsyncOpenAI, OpenAIError
 from openai.types.chat import ChatCompletionMessageParam
 from pydantic import BaseModel, ValidationError
@@ -11,7 +9,6 @@ from clear_head.llm.base import (
     LLMError,
     LLMRefusalError,
     LLMStructuredOutputError,
-    RetryPolicy,
 )
 
 
@@ -34,39 +31,13 @@ class OpenAILLMClient(LLMClient):
     def __init__(
         self,
         *,
+        client: AsyncOpenAI,
         model: str,
-        api_key: str | None = None,
-        base_url: str | None = None,
-        retry_policy: RetryPolicy | None = None,
         extra_body: dict[str, object] | None = None,
-        client: AsyncOpenAI | None = None,
     ) -> None:
-        super().__init__(retry_policy=retry_policy)
+        self._client = client
         self._model = model
         self._extra_body = dict(extra_body) if extra_body is not None else None
-        self._owns_client = client is None
-        self._client = client or AsyncOpenAI(
-            api_key=api_key,
-            base_url=base_url,
-            max_retries=self.retry_policy.max_retries,
-            timeout=self.retry_policy.timeout,
-        )
-
-    async def aclose(self) -> None:
-        """Close the underlying SDK client if owned by this instance."""
-        if self._owns_client:
-            await self._client.close()
-
-    async def __aenter__(self) -> OpenAILLMClient:
-        return self
-
-    async def __aexit__(
-        self,
-        exc_type: type[BaseException] | None,
-        exc: BaseException | None,
-        tb: TracebackType | None,
-    ) -> None:
-        await self.aclose()
 
     async def generate_structured[T: BaseModel](
         self,
