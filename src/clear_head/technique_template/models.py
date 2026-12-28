@@ -11,7 +11,7 @@ class Result(BaseModel):
     See https://developers.openai.com/api/docs/guides/structured-outputs
     """
 
-    summary: str = Field(description="Short structured summary of the input.")
+    summary: str
 
 
 class Case(BaseModel):

@@ -20,3 +20,11 @@ Allowed `DistortionId` codes (definition and example distorted speech):
 - `CAT` (Catastrophising): Magnifying the negative or blowing up the worst-case scenario out of proportion. Example: "My professor made some corrections on my paper, so I know I'll fail the class."
 - `DQP` (Disqualifying the Positive): Dismissing positive facts or achievements as luck or saying they do not count. Example: "I only got the job because I got lucky; it doesn't count."
 """
+
+[schema_description]
+subjectivity_assessment = "S1 (Subjectivity Assessment): Separate objective observable facts (the situation) from subjective thoughts, assumptions, and interpretations."
+contrastive_reasoning = "S2 (Contrastive Reasoning): Elicit the reasoning processes that support the thought and those that contradict or soften it based on the same facts."
+schema_analysis = "S3 (Schema Analysis): Identify the underlying cognitive schema, rule, or core belief driving the reasoning."
+has_distortion = "Binary distortion assessment: true only when the thought contains a clear cognitive distortion; false for realistic distress, grief, or grounded concerns."
+distortions = "Up to 2 dominant DistortionId codes present in the thought. Must be an empty list when has_distortion is false."
+

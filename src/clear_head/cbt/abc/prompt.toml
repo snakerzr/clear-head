@@ -8,3 +8,9 @@ Fill the schema fields only from what the user actually said:
 If a field is missing from the text, return null for that field.
 Return JSON that matches the schema.
 """
+
+[schema_description]
+situation = "Concrete, observable facts strictly from what the user said — no mind-reading, labels, or interpretations; concise and gender-neutral when gender is unknown."
+thought = "One specific 'hot' automatic thought as a testable statement in raw concise inner speech (not a question or emotion), tied to situation A, with no surrounding quotes, no trailing period, and no meta-prefixes like 'The thought that...'."
+emotion = "Concrete feeling(s) or bodily reaction as concise nouns/phrases (not a disguised thought like 'feeling like a failure'), without redundant prefixes like 'Feeling of...'."
+

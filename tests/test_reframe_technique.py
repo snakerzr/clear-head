@@ -28,7 +28,7 @@ class FakeReframeLLM(LLMClient):
         self.last_system_prompt = system_prompt
         self.last_user_prompt = user_prompt
         self.user_prompts.append(user_prompt)
-        assert schema is ReframeData
+        assert issubclass(schema, ReframeData)
         return schema.model_validate(self._result.model_dump())
 
     async def generate_text(
@@ -55,7 +55,9 @@ def test_reframe_synthetic_cases_match_case_model() -> None:
 
 
 def test_reframe_technique_rejects_empty_input() -> None:
-    technique = Technique(FakeReframeLLM(ReframeData()))
+    technique = Technique(
+        FakeReframeLLM(ReframeData(situation=None, thought=None, reframe=None))
+    )
 
     with pytest.raises(ValueError, match="empty"):
         asyncio.run(technique("   "))
@@ -64,9 +66,31 @@ def test_reframe_technique_rejects_empty_input() -> None:
         asyncio.run(technique([]))
 
 
+def test_reframe_technique_accepts_schema_description_override() -> None:
+    technique = Technique(
+        FakeReframeLLM(ReframeData(situation=None, thought=None, reframe=None)),
+        schema_description={"reframe": "A short hopeful rewrite."},
+    )
+
+    assert technique.schema_description is not None
+    assert technique.default_schema_description is not None
+    assert technique.schema_description["reframe"] == "A short hopeful rewrite."
+    assert (
+        technique.schema_description["situation"]
+        == technique.default_schema_description["situation"]
+    )
+    assert (
+        technique.llm_schema.model_json_schema()["properties"]["reframe"]["description"]
+        == "A short hopeful rewrite."
+    )
+
+
 def test_reframe_technique_rejects_negative_top_k() -> None:
     with pytest.raises(ValueError, match="top_k"):
-        Technique(FakeReframeLLM(ReframeData()), top_k=-1)
+        Technique(
+            FakeReframeLLM(ReframeData(situation=None, thought=None, reframe=None)),
+            top_k=-1,
+        )
 
 
 def test_reframe_technique_runs_with_top_5_retrieval() -> None:
@@ -86,6 +110,7 @@ def test_reframe_technique_runs_with_top_5_retrieval() -> None:
     )
 
     assert result == expected
+    assert type(result) is ReframeData
     assert "Retrieved reference examples" in llm.last_user_prompt
     assert "Example 5:" in llm.last_user_prompt
     assert "Example 6:" not in llm.last_user_prompt
@@ -131,7 +156,7 @@ def test_reframe_retrieval_uses_multiplicative_situation_and_thought_similarity(
     }
 
     technique = Technique(
-        FakeReframeLLM(ReframeData()),
+        FakeReframeLLM(ReframeData(situation=None, thought=None, reframe=None)),
         examples=custom_examples,
         top_k=2,
         embedder=lambda text: vectors[text],

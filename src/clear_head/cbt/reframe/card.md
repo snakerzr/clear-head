@@ -41,8 +41,8 @@ Not a diagnosis, therapy session, advice engine, or safety/crisis assessment.
 - **Typical model errors:** Falling back to overly positive or toxic-positivity slogans; producing generic mantras disconnected from the situation; inventing unstated details about the user's situation (or copying facts from retrieved examples); writing second-person advice or coaching instead of a first-person reframe; arguing with or invalidating realistic grief or grounded distress.
 - **Safety boundary:** Do not show outputs to end users without an external crisis/safety layer (suicidal ideation, self-harm, acute danger). Sharma et al. (§10) explicitly filtered self-harm phrases and provided crisis resources (988, Crisis Text Line). Present outputs as LLM draft perspectives, not therapy or clinical assessments.
 - **Overriding `prompt.toml`:**
-  - *Safer to change:* wording clarity, tone nuance, domain-appropriate examples.
-  - *Risky to change:* the 7 attribute definitions, the anti-toxic-positivity guidance from §7, first-person voice, null-handling when `situation` or `thought` is missing, and the rule against copying facts from retrieved examples.
+  - *Safer to change:* tone nuance, domain-appropriate examples, wording of `system_prompt`, wording of `[schema_description]`.
+  - *Risky to change:* task definition, field meaning in either `system_prompt` or `[schema_description]`, the 7 attribute definitions, the anti-toxic-positivity guidance from §7, first-person voice, null-handling when `situation` or `thought` is missing, and the rule against copying facts from retrieved examples.
 
 ## Evaluation & datasets
 

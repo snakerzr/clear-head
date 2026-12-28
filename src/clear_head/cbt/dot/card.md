@@ -30,8 +30,8 @@ Not a diagnosis, therapy session, or safety/crisis assessment.
 - **Typical model errors:** Marking realistic distress or grief as a distortion; over-labeling; picking a nearby distortion code; inventing an unsupported cognitive schema.
 - **Safety boundary:** Do not show outputs to end users without an external crisis/safety layer (crisis, self-harm, acute danger). The DoT paper also states the system is not for direct patient use without professional supervision. Present outputs as LLM draft analyses, not clinical diagnoses.
 - **Overriding `prompt.toml`:**
-  - *Safer to change:* tone, examples, wording of free-text fields.
-  - *Risky to change:* task definition, field meaning, label set, reasoning order (`S1 -> S2 -> S3`).
+  - *Safer to change:* tone, examples, wording of `system_prompt`, wording of `[schema_description]`.
+  - *Risky to change:* task definition, field meaning in either `system_prompt` or `[schema_description]`, the 11-code label set, reasoning order (`S1 -> S2 -> S3`).
 
 ## Evaluation & datasets
 

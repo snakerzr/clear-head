@@ -50,3 +50,9 @@ Strict rules:
 
 Return JSON that matches the schema.
 """
+
+[schema_description]
+situation = "Concrete, observable situation extracted strictly from what the user said, without inventing unstated facts; null if no situation is stated."
+thought = "The negative automatic thought extracted from what the user said; null if no negative thought is stated."
+reframe = "One realistic, empathic, specific first-person reframed thought offering a more hopeful alternative perspective on the same situation without toxic positivity, generic mantras, advice, or invented facts; null if no negative thought is present to reframe."
+

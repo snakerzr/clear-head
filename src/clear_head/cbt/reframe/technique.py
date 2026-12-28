@@ -4,7 +4,7 @@ import asyncio
 import math
 import re
 from collections import Counter
-from collections.abc import Callable, Sequence
+from collections.abc import Callable, Mapping, Sequence
 from dataclasses import dataclass
 from typing import overload
 
@@ -86,11 +86,16 @@ class Technique(BaseTechnique[ReframeData]):
         llm: LLMClient,
         *,
         system_prompt: str | None = None,
+        schema_description: Mapping[str, str] | None = None,
         examples: Sequence[Case] | None = None,
         top_k: int = 5,
         embedder: Callable[[str], Sequence[float]] | None = None,
     ) -> None:
-        super().__init__(llm, system_prompt=system_prompt)
+        super().__init__(
+            llm,
+            system_prompt=system_prompt,
+            schema_description=schema_description,
+        )
         if top_k < 0:
             raise ValueError("top_k must be non-negative.")
         self.top_k = top_k
@@ -229,8 +234,9 @@ class Technique(BaseTechnique[ReframeData]):
         if not cleaned:
             raise ValueError("Technique input is empty.")
         user_prompt = self._build_user_prompt(cleaned)
-        return await self.llm.generate_structured(
+        raw = await self.llm.generate_structured(
             system_prompt=self.system_prompt,
             user_prompt=user_prompt,
-            schema=ReframeData,
+            schema=self.llm_schema,
         )
+        return self.schema.model_validate(raw.model_dump())

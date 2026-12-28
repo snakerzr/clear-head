@@ -25,7 +25,7 @@ class FakeEvidenceLLM(LLMClient):
     ) -> T:
         self.last_system_prompt = system_prompt
         self.last_user_prompt = user_prompt
-        assert schema is EvidenceData
+        assert issubclass(schema, EvidenceData)
         return schema.model_validate(self._result.model_dump())
 
     async def generate_text(
@@ -49,7 +49,9 @@ def test_evidence_synthetic_cases_match_case_model() -> None:
 
 
 def test_evidence_technique_rejects_empty_input() -> None:
-    technique = Technique(FakeEvidenceLLM(EvidenceData()))
+    technique = Technique(
+        FakeEvidenceLLM(EvidenceData(evidence_for=[], evidence_against=[]))
+    )
 
     with pytest.raises(ValueError, match="empty"):
         asyncio.run(technique("   "))
@@ -66,6 +68,7 @@ def test_evidence_technique_runs_text() -> None:
     result = asyncio.run(technique("  My manager did not reply for two hours.  "))
 
     assert result == expected
+    assert type(result) is EvidenceData
     assert llm.last_user_prompt == "My manager did not reply for two hours."
     assert "evidence for and against" in llm.last_system_prompt
 

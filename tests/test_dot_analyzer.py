@@ -26,7 +26,7 @@ class FakeDoTLLM(LLMClient):
     ) -> T:
         self.last_system_prompt = system_prompt
         self.last_user_prompt = user_prompt
-        assert schema is DoTResult
+        assert issubclass(schema, DoTResult)
         return schema.model_validate(self._result.model_dump())
 
     async def generate_text(
@@ -78,6 +78,7 @@ def test_dot_technique_runs_text() -> None:
     )
 
     assert result == expected
+    assert type(result) is DoTResult
     assert (
         llm.last_user_prompt
         == "My manager didn't reply for two hours, I'm getting fired."
