@@ -9,30 +9,50 @@ import pytest
 from openai.lib._parsing._completions import type_to_response_format_param
 from pydantic import BaseModel
 
+from clear_head.base import BaseTechnique
+from clear_head.llm import LLMClient
+
 SRC_ROOT = Path(__file__).resolve().parents[1] / "src"
 
 
+class _StubLLM(LLMClient):
+    async def generate_structured[T: BaseModel](
+        self,
+        *,
+        system_prompt: str,
+        user_prompt: str,
+        schema: type[T],
+    ) -> T:
+        del system_prompt, user_prompt
+        return schema.model_validate({})
+
+    async def generate_text(
+        self,
+        *,
+        system_prompt: str,
+        user_prompt: str,
+    ) -> str:
+        del system_prompt, user_prompt
+        return ""
+
+
 def _discover_structured_output_schemas() -> list[tuple[str, type[BaseModel]]]:
-    """Find every `schema=<Model>` passed to `generate_structured(...)` under `src/clear_head`."""
+    """Find every technique `llm_schema` passed to `generate_structured(...)`."""
     found: dict[tuple[str, str], type[BaseModel]] = {}
 
     for path in sorted((SRC_ROOT / "clear_head").rglob("*.py")):
         tree = ast.parse(path.read_text(encoding="utf-8"), filename=str(path))
-        schema_names: set[str] = set()
+        uses_structured_output = False
 
         for node in ast.walk(tree):
             if not isinstance(node, ast.Call):
                 continue
             func = node.func
-            if not (
-                isinstance(func, ast.Attribute) and func.attr == "generate_structured"
-            ):
-                continue
-            for kw in node.keywords:
-                if kw.arg == "schema" and isinstance(kw.value, ast.Name):
-                    schema_names.add(kw.value.id)
+            if isinstance(func, ast.Attribute) and func.attr == "generate_structured":
+                uses_structured_output = True
+                break
 
-        if not schema_names:
+        if not uses_structured_output:
             continue
 
         rel = path.relative_to(SRC_ROOT).with_suffix("")
@@ -40,11 +60,14 @@ def _discover_structured_output_schemas() -> list[tuple[str, type[BaseModel]]]:
         if module_name.endswith(".__init__"):
             module_name = module_name.removesuffix(".__init__")
         module = importlib.import_module(module_name)
+        technique_cls = getattr(module, "Technique", None)
+        if not (
+            isinstance(technique_cls, type) and issubclass(technique_cls, BaseTechnique)
+        ):
+            continue
 
-        for name in sorted(schema_names):
-            cls = getattr(module, name, None)
-            if isinstance(cls, type) and issubclass(cls, BaseModel):
-                found[(cls.__module__, cls.__qualname__)] = cls
+        schema = technique_cls(_StubLLM()).llm_schema
+        found[(schema.__module__, schema.__qualname__)] = schema
 
     return [(f"{mod}.{qual}", cls) for (mod, qual), cls in sorted(found.items())]
 

@@ -2,10 +2,9 @@
 
 import asyncio
 from importlib.resources import files
-from typing import overload
 
 import pytest
-from pydantic import BaseModel
+from pydantic import BaseModel, ValidationError
 
 from clear_head.base import BaseDataset, BaseTechnique
 from clear_head.llm import LLMClient
@@ -170,10 +169,12 @@ def test_template_technique_uses_default_prompt() -> None:
     result = asyncio.run(technique("  My manager is silent  "))
 
     assert result.summary == "waiting"
-    assert llm.schema is Result
+    assert type(result) is Result
+    assert llm.schema is not None
+    assert issubclass(llm.schema, Result)
     assert "template technique" in llm.system_prompt
     assert llm.user_prompt == "My manager is silent"
-    assert "template technique" in Technique.default_prompt()
+    assert "template technique" in technique.default_prompt
 
 
 def test_template_technique_accepts_prompt_override() -> None:
@@ -184,6 +185,39 @@ def test_template_technique_accepts_prompt_override() -> None:
 
     asyncio.run(technique("hello"))
     assert llm.system_prompt == "custom"
+
+
+def test_template_technique_rejects_empty_system_prompt() -> None:
+    with pytest.raises(ValueError, match="system_prompt"):
+        Technique(_FakeLLM(), system_prompt="")
+
+
+def test_template_technique_sends_default_schema_description() -> None:
+    technique = Technique(_FakeLLM())
+
+    assert technique.default_schema_description is not None
+    assert (
+        technique.llm_schema.model_json_schema()["properties"]["summary"]["description"]
+        == technique.default_schema_description["summary"]
+    )
+
+
+def test_template_technique_rejects_extra_schema_description_key() -> None:
+    with pytest.raises(ValidationError, match="extra"):
+        Technique(
+            _FakeLLM(),
+            schema_description={"summary": "A short summary.", "other": "no"},
+        )
+
+
+def test_template_technique_rejects_empty_schema_description() -> None:
+    with pytest.raises(ValidationError, match="at least 1"):
+        Technique(_FakeLLM(), schema_description={"summary": "  "})
+
+
+def test_schema_description_requires_every_field() -> None:
+    with pytest.raises(ValidationError, match="missing"):
+        Technique._check_schema_description({})
 
 
 def test_template_technique_runs_a_list_of_strings() -> None:
@@ -206,32 +240,8 @@ def test_template_technique_rejects_empty_input() -> None:
         asyncio.run(technique([]))
 
 
-def test_technique_runs_with_prompt_override_without_package_files() -> None:
-    class _Local(BaseTechnique[Result]):
-        schema = Result
+def test_technique_subclass_requires_prompt_toml() -> None:
+    with pytest.raises(FileNotFoundError):
 
-        @overload
-        async def __call__(self, case: str) -> Result: ...
-
-        @overload
-        async def __call__(self, case: list[str]) -> list[Result]: ...
-
-        async def __call__(self, case: str | list[str]) -> Result | list[Result]:
-            if isinstance(case, str):
-                return await self.llm.generate_structured(
-                    system_prompt=self.system_prompt,
-                    user_prompt=case.strip(),
-                    schema=self.schema,
-                )
-            return [
-                await self.llm.generate_structured(
-                    system_prompt=self.system_prompt,
-                    user_prompt=item.strip(),
-                    schema=self.schema,
-                )
-                for item in case
-            ]
-
-    result = asyncio.run(_Local(_FakeLLM(), system_prompt="custom")("hello"))
-
-    assert result.summary == "ok"
+        class _Local(BaseTechnique[Result]):
+            schema = Result
