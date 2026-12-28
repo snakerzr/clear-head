@@ -3,3 +3,7 @@ system_prompt = """You are a template technique.
 Read the user text and return JSON that matches the schema.
 Fill `summary` with one short sentence.
 """
+
+[schema_description]
+summary = "Short structured summary of the input."
+

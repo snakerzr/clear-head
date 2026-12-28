@@ -31,8 +31,8 @@ Not a diagnosis, therapy session, or safety/crisis assessment.
 - **Typical model errors:** <!-- 2–4 errors specific to this technique. -->
 - **Safety boundary:** <!-- Technique-specific risk and when an external safety/crisis layer is required. -->
 - **Overriding `prompt.toml`:**
-  - *Safer to change:* tone, examples, wording of free-text fields.
-  - *Risky to change:* <!-- e.g. task definition, field meaning, label set, reasoning order. -->
+  - *Safer to change:* tone, examples, wording of `system_prompt`, wording of `[schema_description]`.
+  - *Risky to change:* <!-- e.g. task definition, field meaning in either `system_prompt` or `[schema_description]`, label set, reasoning order. -->
 
 ## Evaluation & datasets
 

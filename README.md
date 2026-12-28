@@ -8,7 +8,7 @@ Atomic, evidence-based psychological techniques for Python.
 
 - **Atomic & composable:** async single-text and batch calls returning strict Pydantic models.
 - **Evidence-tracked:** every technique ships with a `card.md` separating clinical literature, NLP transfer, failure modes, and what is *not* yet benchmarked.
-- **Prompt-transparent:** prompts live in plain `prompt.toml` files alongside each technique and can be inspected or overridden at runtime.
+- **Prompt-transparent:** each technique keeps its system prompt and schema field descriptions in `prompt.toml`. You can inspect the defaults or override them at runtime.
 - **Provider-agnostic:** works with OpenAI, OpenRouter, local OpenAI-compatible servers (Ollama, vLLM, LM Studio), or any custom `LLMClient`.
 
 ## Available techniques
@@ -145,12 +145,22 @@ asyncio.run(main())
 
 ### Batching & prompt overrides
 
-Every technique accepts either a single `str` or a `list[str]`, and lets you override the default `prompt.toml`:
+Every technique accepts either a single `str` or a `list[str]`. Defaults come from the technique `prompt.toml`: `system_prompt` and `[schema_description]`.
 
 ```python
-technique = ABCTechnique(llm, system_prompt="...")
+technique = ABCTechnique(llm)
+print(technique.default_prompt)
+print(technique.default_schema_description)
+
+technique = ABCTechnique(
+    llm,
+    system_prompt="...",
+    schema_description={"emotion": "Feelings only, in a few words."},
+)
 results = await technique(["First entry...", "Second entry..."])
 ```
+
+A `schema_description` override can replace one field and keep the rest. The keys must still match the result schema. The public result class does not carry these descriptions; they are sent to the model with the JSON schema.
 
 ## Safety & scope
 
@@ -166,7 +176,7 @@ from clear_head.cbt.dot import Dataset
 cases = Dataset.load()
 ```
 
-To build a custom technique, subclass `BaseTechnique` (or start from `clear_head.technique_template`), define a Pydantic `schema`, and keep `prompt.toml` alongside the class:
+To build a custom technique, subclass `BaseTechnique` (or start from `clear_head.technique_template`), define a Pydantic `schema`, and keep `prompt.toml` alongside the class. The file must contain a non-empty `system_prompt` and a `[schema_description]` table whose keys match the result fields exactly.
 
 ```python
 from clear_head.base import BaseDataset, BaseTechnique

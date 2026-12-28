@@ -11,3 +11,8 @@ Rules:
 - If a side is missing from the text, return an empty list for that field.
 Return JSON that matches the schema.
 """
+
+[schema_description]
+evidence_for = "Short points supporting the thought, taken only from what the user said: facts, past experience, or observations."
+evidence_against = "Short points that contradict or soften the thought, taken only from what the user said: alternative explanations, exceptions, or missing evidence."
+

@@ -27,8 +27,8 @@ Not a diagnosis, therapy session, or safety/crisis assessment.
 - **Typical model errors:** Inventing a thought the user did not state; mixing an emotion into `thought` (or a disguised thought into `emotion`).
 - **Safety boundary:** Do not show outputs to end users without an external crisis/safety layer (crisis, self-harm, acute danger). Present outputs as LLM draft extractions, not clinical assessments.
 - **Overriding `prompt.toml`:**
-  - *Safer to change:* tone, examples, wording of free-text fields.
-  - *Risky to change:* task definition, field meaning, null-handling rules.
+  - *Safer to change:* tone, examples, wording of `system_prompt`, wording of `[schema_description]`.
+  - *Risky to change:* task definition, field meaning in either `system_prompt` or `[schema_description]`, null-handling rules.
 
 ## Evaluation & datasets
 

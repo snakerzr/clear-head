@@ -1,18 +1,29 @@
 # Contributing to Clear Head
 
-Thanks for helping expand `clear-head`. Each psychological technique is a self-contained package with a strict Pydantic schema, a transparent prompt, a small synthetic smoke dataset, and a short evidence card.
+Thanks for helping expand `clear-head`. Each psychological technique is a self-contained package with a strict Pydantic schema, a transparent prompt and schema field descriptions, a small synthetic smoke dataset, and a short evidence card.
 
 ## Adding a new technique
 
 Start by copying `src/clear_head/technique_template/` into the appropriate school subpackage (for example `src/clear_head/cbt/<name>/`). Keep the same file layout:
 
-- `technique.py` — subclass of `BaseTechnique`
-- `models.py` — Pydantic result schema and `Case` dataset schema
-- `prompt.toml` — default system prompt (`system_prompt = """..."""`)
+- `technique.py` — subclass of `BaseTechnique`; pass `self.llm_schema` to `generate_structured` and return `self.schema.model_validate(...)`
+- `models.py` — Pydantic result schema and `Case`. Result fields are plain types such as `str | None` or `list[str]`. Their descriptions are written in `[schema_description]` in `prompt.toml`.
+- `prompt.toml` — default `system_prompt` and a `[schema_description]` table whose keys match the result fields exactly
 - `synthetic_cases.jsonl` — small local smoke dataset
 - `dataset.py` — subclass of `BaseDataset`
 - `card.md` — concise technique card (see below)
 - `__init__.py` — export `Technique`, the result model, `Case`, and `Dataset`
+
+```toml
+system_prompt = """You are a template technique.
+
+Read the user text and return JSON that matches the schema.
+Fill `summary` with one short sentence.
+"""
+
+[schema_description]
+summary = "Short structured summary of the input."
+```
 
 Also add tests under `tests/` and list the technique in the `Available techniques` table in `README.md`.
 
@@ -52,7 +63,7 @@ Allowed values:
 Keep the three core sections from `technique_template/card.md`:
 
 1. **Evidence & adaptation** — clinical origin, optional NLP/LLM transfer paper, honest limits/caveats, and what this package kept vs changed from the source.
-2. **Failure modes & prompt overrides** — errors specific to this technique, safety boundaries, and what is safe vs risky to change in `prompt.toml`.
+2. **Failure modes & prompt overrides** — errors specific to this technique, safety boundaries, and what is safe vs risky to change in `prompt.toml` (`system_prompt` and `[schema_description]`).
 3. **Evaluation & datasets** — one-line summary of `synthetic_cases.jsonl`, live evaluation status, and optional external datasets.
 
 Do not pad unused sections with placeholder lines:

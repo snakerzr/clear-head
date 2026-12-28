@@ -28,8 +28,9 @@ class Technique(BaseTechnique[DoTResult]):
         user_prompt = text.strip()
         if not user_prompt:
             raise ValueError("Technique input is empty.")
-        return await self.llm.generate_structured(
+        raw = await self.llm.generate_structured(
             system_prompt=self.system_prompt,
             user_prompt=user_prompt,
-            schema=DoTResult,
+            schema=self.llm_schema,
         )
+        return self.schema.model_validate(raw.model_dump())

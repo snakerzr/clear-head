@@ -28,8 +28,8 @@ Not a diagnosis, therapy session, or safety/crisis assessment.
 - **Typical model errors:** Inventing evidence the user did not state; putting the model's own counter-arguments into `evidence_against`; splitting one short remark into several bullets; mixing the hot thought itself into an evidence list.
 - **Safety boundary:** Do not show outputs to end users without an external crisis/safety layer (crisis, self-harm, acute danger). Present outputs as LLM draft extractions, not clinical assessments. Do not treat realistic grief or grounded concern as a cue to manufacture counter-evidence.
 - **Overriding `prompt.toml`:**
-  - *Safer to change:* tone, examples, wording of free-text fields.
-  - *Risky to change:* task definition, field meaning, empty-list handling, the rule against inventing unstated evidence.
+  - *Safer to change:* tone, examples, wording of `system_prompt`, wording of `[schema_description]`.
+  - *Risky to change:* task definition, field meaning in either `system_prompt` or `[schema_description]`, the rule that a missing side is an empty list, and the rule against inventing unstated evidence or the model's own counter-arguments.
 
 ## Evaluation & datasets
 
