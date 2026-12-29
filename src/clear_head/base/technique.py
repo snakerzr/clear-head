@@ -5,7 +5,7 @@ import warnings
 from abc import ABC, abstractmethod
 from collections.abc import Mapping
 from importlib.resources import files
-from typing import Annotated, ClassVar, cast, overload
+from typing import Annotated, ClassVar, cast
 
 from pydantic import BaseModel, ConfigDict, JsonValue, StringConstraints, create_model
 
@@ -117,12 +117,6 @@ class BaseTechnique[T: BaseModel](ABC):
         )
         return description_model.model_validate(descriptions).model_dump()
 
-    @overload
-    async def __call__(self, case: str) -> T: ...
-
-    @overload
-    async def __call__(self, case: list[str]) -> list[T]: ...
-
     @abstractmethod
-    async def __call__(self, case: str | list[str]) -> T | list[T]:
-        """Run the technique on one string or a list of strings."""
+    async def __call__(self, case: str) -> T:
+        """Run the technique on one string."""

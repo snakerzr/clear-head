@@ -1,15 +1,14 @@
 """Cognitive reframing technique with retrieval-enhanced in-context learning."""
 
-import asyncio
 from collections.abc import Mapping
-from typing import Annotated, overload
+from typing import Annotated
 
-from pydantic import BaseModel, ConfigDict, StringConstraints
+from pydantic import BaseModel, ConfigDict, StringConstraints, ValidationError
 
 from clear_head.base import BaseTechnique
 from clear_head.cbt.reframe.models import Case, ReframeResult
 from clear_head.cbt.reframe.retrieval import DefaultRetriever, Retriever
-from clear_head.llm import LLMClient
+from clear_head.llm import LLMClient, LLMStructuredOutputError
 
 _PromptText = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1)]
 
@@ -29,10 +28,10 @@ class Technique(BaseTechnique[ReframeResult]):
     includes them in the prompt before generating a ``reframe``. The model still
     reads the original user text.
 
-    Optional ``retriever(text) -> sequence of Case`` returns the examples to put
-    in the prompt. If omitted, ``DefaultRetriever`` downloads the paper's 600
-    expert reframes and retrieves up to 5 examples by summed per-word Jaccard
-    scores. Pass a custom retriever to replace that search entirely.
+    ``retriever(text) -> sequence of Case`` returns the examples for the prompt.
+    By default, ``DefaultRetriever`` uses the bundled ``retrieval_cases.jsonl``.
+    To use the paper's corpus, pass
+    ``retriever=DefaultRetriever(examples=Dataset.load("cognitive-reframing"))``.
     """
 
     schema = ReframeResult
@@ -76,29 +75,21 @@ class Technique(BaseTechnique[ReframeResult]):
         blocks.append(self._retrieval.user.format(text=text))
         return "\n\n".join(blocks)
 
-    @overload
-    async def __call__(self, case: str) -> ReframeResult: ...
-
-    @overload
-    async def __call__(self, case: list[str]) -> list[ReframeResult]: ...
-
-    async def __call__(
-        self, case: str | list[str]
-    ) -> ReframeResult | list[ReframeResult]:
-        """Run the technique on one string or a list of strings."""
-        if isinstance(case, str):
-            return await self._run_one(case)
-        if not case:
-            raise ValueError("Technique input is empty.")
-        return list(await asyncio.gather(*(self._run_one(item) for item in case)))
-
-    async def _run_one(self, text: str) -> ReframeResult:
-        cleaned = text.strip()
-        if not cleaned:
+    async def __call__(self, case: str) -> ReframeResult:
+        """Run the technique on one string."""
+        if not isinstance(case, str):
+            raise TypeError("Technique input must be a string.")
+        text = case.strip()
+        if not text:
             raise ValueError("Technique input is empty.")
         raw = await self.llm.generate_structured(
             system_prompt=self.system_prompt,
-            user_prompt=self._build_user_prompt(cleaned),
+            user_prompt=self._build_user_prompt(text),
             schema=self.llm_schema,
         )
-        return self.schema.model_validate(raw.model_dump())
+        try:
+            return self.schema.model_validate(raw.model_dump())
+        except ValidationError:
+            raise LLMStructuredOutputError(
+                "Structured output failed validation"
+            ) from None

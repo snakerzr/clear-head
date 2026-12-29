@@ -1,6 +1,7 @@
 """Tests for the technique template."""
 
 import asyncio
+from typing import cast
 
 import pytest
 from pydantic import BaseModel, ValidationError
@@ -103,21 +104,11 @@ def test_schema_description_requires_every_field() -> None:
         Technique._check_schema_description({})
 
 
-def test_template_technique_runs_a_list_of_strings() -> None:
-    llm = _FakeLLM(Result(summary="waiting"))
-    technique = Technique(llm)
-
-    results = asyncio.run(technique(["first case", "second case"]))
-
-    assert [item.summary for item in results] == ["waiting", "waiting"]
-    assert sorted(llm.user_prompts) == ["first case", "second case"]
-
-
 def test_template_technique_rejects_empty_input() -> None:
     technique = Technique(_FakeLLM())
 
     with pytest.raises(ValueError, match="empty"):
         asyncio.run(technique("  "))
 
-    with pytest.raises(ValueError, match="empty"):
-        asyncio.run(technique([]))
+    with pytest.raises(TypeError, match="string"):
+        asyncio.run(technique(cast(str, [])))

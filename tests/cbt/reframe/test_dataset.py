@@ -2,16 +2,37 @@
 
 import csv
 import io
+from importlib.resources import files
 from urllib.request import urlopen
 
 import pytest
 
 from clear_head.cbt.reframe import Case, Dataset
+from clear_head.cbt.reframe.dataset import COGNITIVE_REFRAMING_DATASET_URL
 
-COGNITIVE_REFRAMING_DATASET_URL = (
-    "https://raw.githubusercontent.com/behavioral-data/Cognitive-Reframing/"
-    "main/data/reframing_dataset.csv"
-)
+
+def test_reframe_retrieval_cases_are_valid_and_separate_from_synthetic() -> None:
+    text = (
+        files("clear_head.cbt.reframe")
+        .joinpath("retrieval_cases.jsonl")
+        .read_text(encoding="utf-8")
+    )
+    retrieval_cases = [Case.model_validate(row) for row in Dataset.parse_jsonl(text)]
+    synthetic_cases = Dataset.load()
+
+    assert len(retrieval_cases) == 25
+    assert len({case.id for case in retrieval_cases}) == 25
+    assert all(
+        case.situation and case.thought and case.reframe for case in retrieval_cases
+    )
+    retrieval_situations = {case.situation for case in retrieval_cases}
+    synthetic_situations = {
+        case.situation for case in synthetic_cases if case.situation
+    }
+    retrieval_texts = {case.text for case in retrieval_cases}
+    synthetic_texts = {case.text for case in synthetic_cases}
+    assert retrieval_situations.isdisjoint(synthetic_situations)
+    assert retrieval_texts.isdisjoint(synthetic_texts)
 
 
 def test_reframe_synthetic_cases_match_case_model() -> None:

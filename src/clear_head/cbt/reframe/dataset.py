@@ -9,7 +9,7 @@ from clear_head.cbt.reframe.models import Case
 
 COGNITIVE_REFRAMING_DATASET_URL = (
     "https://raw.githubusercontent.com/behavioral-data/Cognitive-Reframing/"
-    "main/data/reframing_dataset.csv"
+    "4c1d4afdc22bc66136d14d8131ee0aa4a2d1e55d/data/reframing_dataset.csv"
 )
 
 

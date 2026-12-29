@@ -8,11 +8,11 @@ from clear_head.cbt.dot.models import Case, DistortionId
 
 THINKING_TRAPS_URL = (
     "https://raw.githubusercontent.com/behavioral-data/Cognitive-Reframing/"
-    "main/data/thinking_traps.jsonl"
+    "4c1d4afdc22bc66136d14d8131ee0aa4a2d1e55d/data/thinking_traps.jsonl"
 )
 CBT_BENCH_DISTORTIONS_URL = (
     "https://huggingface.co/datasets/Psychotherapy-LLM/CBT-Bench/"
-    "resolve/main/distortions_test.json"
+    "resolve/bbd37514ba2e4db46bd9633d9207a57828c2ec9d/distortions_test.json"
 )
 
 # Source labels from thinking-traps (Sharma et al., ACL 2023) and

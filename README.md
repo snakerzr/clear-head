@@ -105,7 +105,7 @@ To add a technique or run the local checks, see [CONTRIBUTING.md](CONTRIBUTING.m
 
 ## Examples
 
-See [`examples/README.md`](examples/README.md) for interactive notebooks: basics, adapting Thought Record to a narrow task, and assembling an application flow.
+See [`examples/README.md`](examples/README.md) for interactive notebooks: basics, adapting Thought Record to a narrow task, and assembling an application flow. To run one technique over several texts, use `run_batch` as shown in [docs/integrating.md](docs/integrating.md).
 
 
 ## References

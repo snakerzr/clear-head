@@ -19,7 +19,7 @@ uv run pre-commit install
 
 Start by copying `src/clear_head/technique_template/` into the appropriate school subpackage (for example `src/clear_head/cbt/<name>/`). Keep these required files; add any other files to the technique folder if needed:
 
-- `technique.py` — subclass of `BaseTechnique`; pass `self.llm_schema` to `generate_structured` and return `self.schema.model_validate(...)`
+- `technique.py` — subclass of `BaseTechnique`. Set `schema` and implement `async def __call__(self, case: str) -> Result`. Pass `self.llm_schema` to `generate_structured`, return `self.schema.model_validate(...)`, and raise `LLMStructuredOutputError` instead of a raw `ValidationError`.
 - `models.py` — Pydantic result schema and `Case`. Result fields are plain types such as `str | None` or `list[str]`. Their descriptions are written in `[schema_description]` in `prompt.toml`.
 - `prompt.toml` — default `system_prompt` and a `[schema_description]` table whose keys match the result fields exactly. Extra tables such as `[retrieval]` are allowed when the technique needs them.
 - `synthetic_cases.jsonl` — small local smoke dataset
