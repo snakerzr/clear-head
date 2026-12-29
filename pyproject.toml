@@ -1,6 +1,6 @@
 [project]
 name = "clear-head"
-version = "0.3.0"
+version = "0.3.1"
 description = "Atomic evidence-based psychological techniques for Python."
 dynamic = ["readme"]
 requires-python = ">=3.12"
@@ -28,8 +28,8 @@ classifiers = [
     "Typing :: Typed",
 ]
 dependencies = [
-    "openai>=1.50.0",
-    "pydantic>=2.0",
+    "openai>=3.0,<4",
+    "pydantic>=2.12,<3",
 ]
 
 [project.urls]
@@ -49,10 +49,10 @@ packages = ["src/clear_head"]
 
 [dependency-groups]
 dev = [
-    "hatchling",
+    "hatchling>=1.27",
     "pre-commit>=4.0",
     "pytest>=8.0",
-    "ruff",
+    "ruff>=0.14",
     "ty>=1.5.0",
 ]
 
@@ -64,6 +64,9 @@ pythonpath = ["src"]
 target-version = "py312"
 line-length = 88
 src = ["src", "tests"]
+
+[tool.ty.src]
+exclude = ["**/*.ipynb"]
 
 [tool.ruff.lint]
 select = ["E", "F", "I", "UP", "B"]

@@ -5,23 +5,105 @@ on:
     branches: [main]
   pull_request:
 
+permissions:
+  contents: read
+
 jobs:
-  check:
+  lint:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
+      - uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d # v10.4.0
+        with:
+          version: latest-known
+          require-checksums: true
+          python-version: "3.13"
+      - run: uv sync --frozen
+      - run: uv run ruff format --check src tests
+      - run: uv run ruff check src tests
+      - run: uv run ty check
+
+  test:
     runs-on: ubuntu-latest
     strategy:
       fail-fast: false
       matrix:
         python-version: ["3.12", "3.13", "3.14"]
     steps:
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
       - uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d # v10.4.0
         with:
           version: latest-known
           require-checksums: true
           python-version: ${{ matrix.python-version }}
       - run: uv sync --frozen
-      - run: uv run ruff format --check src tests
-      - run: uv run ruff check src tests
-      - run: uv run ty check
       - run: uv run pytest
+
+  lowest-deps:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
+      - uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d # v10.4.0
+        with:
+          version: latest-known
+          require-checksums: true
+          python-version: "3.12"
+      - run: uv sync --resolution lowest-direct --group dev
+      - run: uv run --no-sync pytest
+
+  package:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
+      - uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d # v10.4.0
+        with:
+          version: latest-known
+          require-checksums: true
+          python-version: "3.13"
       - run: uv build
+      - name: Smoke-test the built wheel
+        run: |
+          uv venv /tmp/clear-head-wheel
+          uv pip install --python /tmp/clear-head-wheel/bin/python dist/*.whl
+          cd /tmp
+          /tmp/clear-head-wheel/bin/python - <<'PY'
+          import importlib
+          import pkgutil
+
+          import clear_head.cbt as cbt
+
+          imported = []
+          for module_info in pkgutil.iter_modules(cbt.__path__):
+              module = importlib.import_module(f"clear_head.cbt.{module_info.name}")
+              technique = getattr(module, "Technique", None)
+              dataset = getattr(module, "Dataset", None)
+              assert technique is not None, module_info.name
+              assert dataset is not None, module_info.name
+              cases = dataset.load()
+              assert cases, module_info.name
+              imported.append(module_info.name)
+
+          assert imported, "expected at least one clear_head.cbt technique"
+          print("imported:", ", ".join(imported))
+          PY
+
+  ci-ok:
+    needs: [lint, test, lowest-deps, package]
+    if: always()
+    runs-on: ubuntu-latest
+    steps:
+      - name: Require every CI job to succeed
+        env:
+          LINT_RESULT: ${{ needs.lint.result }}
+          TEST_RESULT: ${{ needs.test.result }}
+          LOWEST_DEPS_RESULT: ${{ needs.lowest-deps.result }}
+          PACKAGE_RESULT: ${{ needs.package.result }}
+        run: |
+          echo "lint=$LINT_RESULT"
+          echo "test=$TEST_RESULT"
+          echo "lowest-deps=$LOWEST_DEPS_RESULT"
+          echo "package=$PACKAGE_RESULT"
+          test "$LINT_RESULT" = success
+          test "$TEST_RESULT" = success
+          test "$LOWEST_DEPS_RESULT" = success
+          test "$PACKAGE_RESULT" = success

@@ -56,6 +56,8 @@ def test_template_technique_uses_default_prompt() -> None:
     assert "template technique" in llm.system_prompt
     assert llm.user_prompt == "My manager is silent"
     assert "template technique" in technique.default_prompt
+    assert Technique.default_prompt == technique.default_prompt
+    assert Technique.default_schema_description == technique.default_schema_description
 
 
 def test_template_technique_accepts_prompt_override() -> None:

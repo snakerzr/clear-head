@@ -21,8 +21,8 @@ class BaseTechnique[T: BaseModel](ABC):
     """
 
     schema: type[T]
-    _default_prompt: ClassVar[str]
-    _default_schema_description: ClassVar[Mapping[str, str] | None]
+    default_prompt: ClassVar[str]
+    default_schema_description: ClassVar[Mapping[str, str] | None]
     _prompt_toml: ClassVar[Mapping[str, object]]
 
     def __init_subclass__(cls) -> None:
@@ -48,8 +48,8 @@ class BaseTechnique[T: BaseModel](ABC):
         else:
             descriptions = cls._check_schema_description(descriptions)
 
-        cls._default_prompt = prompt
-        cls._default_schema_description = descriptions
+        cls.default_prompt = prompt
+        cls.default_schema_description = descriptions
         cls._prompt_toml = data
 
     def __init__(
@@ -70,14 +70,12 @@ class BaseTechnique[T: BaseModel](ABC):
         cls_ = type(self)
         if system_prompt is not None and not system_prompt.strip():
             raise ValueError(f"{cls_.__module__} needs system_prompt")
-        self.system_prompt = (
-            cls_._default_prompt if system_prompt is None else system_prompt
-        )
+        self.system_prompt = system_prompt or cls_.default_prompt
 
         if schema_description is None:
-            self.schema_description = cls_._default_schema_description
+            self.schema_description = cls_.default_schema_description
         else:
-            defaults = cls_._default_schema_description or {}
+            defaults = cls_.default_schema_description or {}
             self.schema_description = cls_._check_schema_description(
                 {**defaults, **schema_description}
             )
@@ -118,16 +116,6 @@ class BaseTechnique[T: BaseModel](ABC):
             },
         )
         return description_model.model_validate(descriptions).model_dump()
-
-    @property
-    def default_prompt(self) -> str:
-        """Return ``system_prompt`` from the technique ``prompt.toml``."""
-        return type(self)._default_prompt
-
-    @property
-    def default_schema_description(self) -> Mapping[str, str] | None:
-        """Return ``schema_description`` from the technique ``prompt.toml``."""
-        return type(self)._default_schema_description
 
     @overload
     async def __call__(self, case: str) -> T: ...

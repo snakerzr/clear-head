@@ -103,9 +103,10 @@ external_cases = Dataset.load("thinking-traps")
 
 To add a technique or run the local checks, see [CONTRIBUTING.md](CONTRIBUTING.md).
 
-## Roadmap
+## Examples
 
-Notebooks on adapting a technique to your own task by changing its prompt and schema descriptions.
+See [`examples/README.md`](examples/README.md) for interactive notebooks: basics, adapting Thought Record to a narrow task, and assembling an application flow.
+
 
 ## References
 
