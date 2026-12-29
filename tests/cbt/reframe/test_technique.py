@@ -1,11 +1,18 @@
 """Tests for the cognitive reframing technique."""
 
 import asyncio
+from typing import cast
 
 import pytest
 from pydantic import BaseModel
 
-from clear_head.cbt.reframe import Case, DefaultRetriever, ReframeResult, Technique
+from clear_head.cbt.reframe import (
+    Case,
+    Dataset,
+    DefaultRetriever,
+    ReframeResult,
+    Technique,
+)
 from clear_head.llm import LLMClient
 
 
@@ -47,8 +54,8 @@ def test_reframe_technique_rejects_empty_input() -> None:
     with pytest.raises(ValueError, match="empty"):
         asyncio.run(technique("   "))
 
-    with pytest.raises(ValueError, match="empty"):
-        asyncio.run(technique([]))
+    with pytest.raises(TypeError, match="string"):
+        asyncio.run(technique(cast(str, [])))
 
 
 def test_reframe_technique_accepts_schema_description_override() -> None:
@@ -75,14 +82,31 @@ def test_default_retriever_rejects_negative_top_k() -> None:
         DefaultRetriever(top_k=-1)
 
 
-def test_default_retriever_loads_cognitive_reframing_dataset() -> None:
+def test_default_retriever_rejects_empty_examples() -> None:
+    with pytest.raises(ValueError, match="examples"):
+        DefaultRetriever(examples=[])
+
+
+def test_default_retriever_uses_bundled_examples_without_network(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    def fail_network(*_args: object, **_kwargs: object) -> None:
+        raise AssertionError("DefaultRetriever must not use the network")
+
+    monkeypatch.setattr(
+        Dataset,
+        "load",
+        classmethod(lambda cls, name="synthetic": fail_network()),
+    )
+
     retrieved = DefaultRetriever()(
-        "Situation: I participated in a hackathon and I lost.\n"
-        "Thought: I'll never become a successful programmer."
+        "Situation: I missed the connecting bus and stood in the rain.\n"
+        "Thought: I always mess up simple plans."
     )
 
     assert len(retrieved) == 5
-    assert all(case.id.startswith("cognitive-reframing-") for case in retrieved)
+    assert all(case.situation and case.thought and case.reframe for case in retrieved)
+    assert all(not case.id.startswith("cognitive-reframing-") for case in retrieved)
 
 
 def test_reframe_technique_runs_with_top_5_retrieval() -> None:
@@ -150,7 +174,32 @@ def test_reframe_retrieval_uses_multiplicative_jaccard_sum_situation_and_thought
     assert [item.id for item in retrieved] == ["both-match", "situation-only"]
 
 
-def test_reframe_technique_can_disable_retrieval_and_run_batches() -> None:
+def test_default_retriever_ignores_stop_words() -> None:
+    examples = [
+        Case(
+            id="stop-words-only",
+            text="Situation: I am on the\nThought: I am a",
+            situation="I am on the",
+            thought="I am a",
+            reframe="I can pause.",
+        ),
+        Case(
+            id="content-word",
+            text="Situation: missed the train\nThought: failure at work",
+            situation="missed the train",
+            thought="failure at work",
+            reframe="One missed train does not define me.",
+        ),
+    ]
+
+    retrieved = DefaultRetriever(examples, top_k=2)(
+        "Situation: I missed the bus.\nThought: I am a failure."
+    )
+
+    assert [item.id for item in retrieved] == ["content-word", "stop-words-only"]
+
+
+def test_reframe_technique_can_disable_retrieval() -> None:
     expected = ReframeResult(
         situation="I missed a deadline.",
         thought="Everything is ruined.",
@@ -159,10 +208,10 @@ def test_reframe_technique_can_disable_retrieval_and_run_batches() -> None:
     llm = FakeReframeLLM(expected)
     technique = Technique(llm, retriever=lambda _text: [])
 
-    results = asyncio.run(technique(["First input", "Second input"]))
+    result = asyncio.run(technique("First input"))
 
-    assert len(results) == 2
-    assert sorted(llm.user_prompts) == ["First input", "Second input"]
+    assert result == expected
+    assert llm.user_prompts == ["First input"]
 
 
 def test_reframe_technique_uses_injected_retriever() -> None:

@@ -2,7 +2,7 @@
 
 These notebooks demonstrate the public API. They call live models and keep draft outputs, not clinical assessments.
 
-1. [`01_basics.ipynb`](01_basics.ipynb) — call the four techniques, batch input, and missing fields.
+1. [`01_basics.ipynb`](01_basics.ipynb) — call the four techniques, `run_batch`, and missing fields.
 2. [`02_adapt_thought_record.ipynb`](02_adapt_thought_record.ipynb) — adapt Thought Record to engineers' work notes, then compare invented and dropped fields before and after.
 3. [`03_build_an_app_flow.ipynb`](03_build_an_app_flow.ipynb) — safety gate before the model, an application pipeline, and LLM errors on a stub client.
 

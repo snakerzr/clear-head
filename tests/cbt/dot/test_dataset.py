@@ -7,15 +7,7 @@ from urllib.request import urlopen
 import pytest
 
 from clear_head.cbt.dot import Case, Dataset, DistortionId
-
-THINKING_TRAPS_URL = (
-    "https://raw.githubusercontent.com/behavioral-data/Cognitive-Reframing/"
-    "main/data/thinking_traps.jsonl"
-)
-CBT_BENCH_DISTORTIONS_URL = (
-    "https://huggingface.co/datasets/Psychotherapy-LLM/CBT-Bench/"
-    "resolve/main/distortions_test.json"
-)
+from clear_head.cbt.dot.dataset import CBT_BENCH_DISTORTIONS_URL, THINKING_TRAPS_URL
 
 _THINKING_TRAPS_LABEL_TO_CODE = {
     "all-or-nothing thinking": DistortionId.AON,
