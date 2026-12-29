@@ -4,21 +4,21 @@ import asyncio
 from typing import overload
 
 from clear_head.base import BaseTechnique
-from clear_head.cbt.evidence.models import EvidenceData
+from clear_head.cbt.evidence.models import EvidenceResult
 
 
-class Technique(BaseTechnique[EvidenceData]):
-    schema = EvidenceData
-
-    @overload
-    async def __call__(self, case: str) -> EvidenceData: ...
+class Technique(BaseTechnique[EvidenceResult]):
+    schema = EvidenceResult
 
     @overload
-    async def __call__(self, case: list[str]) -> list[EvidenceData]: ...
+    async def __call__(self, case: str) -> EvidenceResult: ...
+
+    @overload
+    async def __call__(self, case: list[str]) -> list[EvidenceResult]: ...
 
     async def __call__(
         self, case: str | list[str]
-    ) -> EvidenceData | list[EvidenceData]:
+    ) -> EvidenceResult | list[EvidenceResult]:
         """Run the technique on one string or a list of strings."""
         if isinstance(case, str):
             return await self._run_one(case)
@@ -26,7 +26,7 @@ class Technique(BaseTechnique[EvidenceData]):
             raise ValueError("Technique input is empty.")
         return list(await asyncio.gather(*(self._run_one(item) for item in case)))
 
-    async def _run_one(self, text: str) -> EvidenceData:
+    async def _run_one(self, text: str) -> EvidenceResult:
         user_prompt = text.strip()
         if not user_prompt:
             raise ValueError("Technique input is empty.")

@@ -1,8 +1,8 @@
 from pydantic import BaseModel, Field
 
 
-class ABCData(BaseModel):
-    """Observable situation (A), hot thought (B), and emotion (C)."""
+class ThoughtRecordResult(BaseModel):
+    """Situation, automatic thought, and emotion from a thought record."""
 
     situation: str | None
     thought: str | None
@@ -10,7 +10,7 @@ class ABCData(BaseModel):
 
 
 class Case(BaseModel):
-    """One dataset row: case id, technique input, and expected ABC fields."""
+    """One dataset row: case id, technique input, and expected thought-record fields."""
 
     id: str = Field(description="Stable unique case id.")
     text: str = Field(description="Input text passed to the technique.")

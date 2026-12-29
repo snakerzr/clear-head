@@ -1,8 +1,8 @@
 [project]
 name = "clear-head"
-version = "0.2.0"
+version = "0.3.0"
 description = "Atomic evidence-based psychological techniques for Python."
-readme = "README.md"
+dynamic = ["readme"]
 requires-python = ">=3.12"
 license = "MIT"
 license-files = ["LICENSE"]
@@ -24,6 +24,7 @@ classifiers = [
     "Programming Language :: Python :: 3",
     "Programming Language :: Python :: 3.12",
     "Programming Language :: Python :: 3.13",
+    "Programming Language :: Python :: 3.14",
     "Typing :: Typed",
 ]
 dependencies = [
@@ -40,11 +41,15 @@ Issues = "https://github.com/snakerzr/clear-head/issues"
 requires = ["hatchling"]
 build-backend = "hatchling.build"
 
+[tool.hatch.metadata.hooks.custom]
+path = "hatch_build.py"
+
 [tool.hatch.build.targets.wheel]
 packages = ["src/clear_head"]
 
 [dependency-groups]
 dev = [
+    "hatchling",
     "pre-commit>=4.0",
     "pytest>=8.0",
     "ruff",

@@ -5,7 +5,7 @@ Follow the 5-step DoT protocol strictly in field order:
 2. `contrastive_reasoning` (S2): What makes the person think the thought is true or not true? State the reasoning processes that support the thought AND those that contradict or soften it based on the same facts.
 3. `schema_analysis` (S3): Why does the person come up with this reasoning? Summarize the underlying cognitive schema, rule, or core belief driving it.
 4. `has_distortion`: Decide whether a cognitive distortion is genuinely present. Set `false` for realistic distress, grief, objective hardship, or grounded concerns — never invalidate real pain.
-5. `distortions`: Only when `has_distortion` is `true`, pick up to 2 dominant distortion codes from the 11 Burns categories below. When `has_distortion` is `false`, return an empty list `[]`.
+5. `distortions`: Only when `has_distortion` is `true`, pick up to 2 dominant distortion codes from the 11 codes below. When `has_distortion` is `false`, return an empty list `[]`.
 
 Allowed `DistortionId` codes (definition and example distorted speech):
 - `OVG` (Overgeneralisation): Drawing a broad, permanent conclusion from limited information or one event. Example: "Last time I was in the pool I almost drowned, I am a terrible swimmer and should not go into the water again."

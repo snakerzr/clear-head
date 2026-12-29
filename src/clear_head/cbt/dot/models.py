@@ -1,11 +1,11 @@
 from enum import StrEnum
-from typing import Self
+from typing import Literal, Self
 
 from pydantic import BaseModel, Field, model_validator
 
 
 class DistortionId(StrEnum):
-    """Eleven widely-adopted cognitive distortion codes (Burns, 1999; Sage et al., EMNLP 2025)."""
+    """Eleven widely adopted cognitive distortion codes from Sage, Keppens, and Yannakoudakis (EMNLP 2025)."""
 
     OVG = "OVG"  # Overgeneralisation
     SHD = "SHD"  # Should Statements
@@ -51,4 +51,6 @@ class Case(BaseModel):
     contrastive_reasoning: str | None = None
     schema_analysis: str | None = None
     has_distortion: bool
-    distortions: list[DistortionId]
+    # Some datasets label distortions differently from this package's 11 codes,
+    # so those labels are stored as OTH (other).
+    distortions: list[DistortionId | Literal["OTH"]]

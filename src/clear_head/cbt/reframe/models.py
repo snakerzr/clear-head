@@ -1,7 +1,7 @@
 from pydantic import BaseModel, Field
 
 
-class ReframeData(BaseModel):
+class ReframeResult(BaseModel):
     """Extracted situation, negative thought, and a first-person reframed thought."""
 
     situation: str | None
