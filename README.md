@@ -39,7 +39,7 @@ pip install clear-head
 
 ## Quickstart
 
-Set `OPENAI_API_KEY`. The model name below is an example. For OpenRouter, Ollama, or a custom client, see [docs/integrating.md](docs/integrating.md). For interactive notebooks, see [examples/](examples/).
+Set `OPENAI_API_KEY`. The model name below is an example. For OpenRouter, Ollama, or a custom client, see [docs/integrating.md](docs/integrating.md).
 
 ### Thought Record (`clear_head.cbt.thought_record`)
 
@@ -103,9 +103,10 @@ external_cases = Dataset.load("thinking-traps")
 
 To add a technique or run the local checks, see [CONTRIBUTING.md](CONTRIBUTING.md).
 
-## Roadmap
+## Examples
 
-Notebooks on adapting a technique to your own task by changing its prompt and schema descriptions.
+See [`examples/README.md`](examples/README.md) for interactive notebooks: basics, adapting Thought Record to a narrow task, and assembling an application flow.
+
 
 ## References
 

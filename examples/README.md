@@ -1,29 +1,12 @@
 # Examples
 
-Interactive Jupyter notebooks for getting started with `clear-head` and tuning techniques for your domain and model.
+These notebooks demonstrate the public API. They call live models and keep draft outputs, not clinical assessments.
 
-## Notebooks
+1. [`01_basics.ipynb`](01_basics.ipynb) — call the four techniques, batch input, and missing fields.
+2. [`02_adapt_thought_record.ipynb`](02_adapt_thought_record.ipynb) — adapt Thought Record to engineers' work notes, then compare invented and dropped fields before and after.
+3. [`03_build_an_app_flow.ipynb`](03_build_an_app_flow.ipynb) — safety gate before the model, an application pipeline, and LLM errors on a stub client.
 
-- [`01_openrouter_quickstart.ipynb`](./01_openrouter_quickstart.ipynb) — OpenRouter quickstart with `OpenAILLMClient`, running all 4 techniques (`dot`, `abc`, `evidence`, `reframe`) on a single example, batch execution (`list[str]`), and chaining `ABC -> Reframe`.
-- [`02_tune_technique_pipeline.ipynb`](./02_tune_technique_pipeline.ipynb) — Practical testing and prompt-tuning pipeline using `clear_head.cbt.dot`: control dataset (`Dataset.load()` + custom domain cases), baseline metrics, error analysis, `card.md`-guided prompt override, and `baseline vs tuned` A/B comparison.
+Set `OPENAI_API_KEY`. The model name in the notebooks is an example. Other providers are in [`docs/integrating.md`](https://github.com/snakerzr/clear-head/blob/main/docs/integrating.md).
 
-## How to run
 
-1. Set your OpenRouter API key in the environment:
-
-   ```bash
-   # Linux / macOS
-   export OPENROUTER_API_KEY="sk-or-..."
-   ```
-
-   ```powershell
-   # Windows PowerShell
-   $env:OPENROUTER_API_KEY = "sk-or-..."
-   ```
-
-2. Open the notebooks in one of two ways:
-   - With **JupyterLab** without adding `jupyter` to project dependencies:
-     ```bash
-     uv run --with jupyter jupyter lab examples/
-     ```
-   - Or directly in **VS Code / Cursor**, selecting the project's virtual environment (`.venv`).
+Clear Head is not a medical device. Add your own crisis and safety screening before showing outputs to end users.
