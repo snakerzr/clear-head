@@ -1,18 +1,31 @@
 # Contributing to Clear Head
 
+[![Ruff](https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/astral-sh/ruff/main/assets/badge/v2.json)](https://github.com/astral-sh/ruff)
+[![ty](https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/astral-sh/ty/main/assets/badge/v0.json)](https://github.com/astral-sh/ty)
+[![uv](https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/astral-sh/uv/main/assets/badge/v0.json)](https://github.com/astral-sh/uv)
+
 Thanks for helping expand `clear-head`. Each psychological technique is a self-contained package with a strict Pydantic schema, a transparent prompt and schema field descriptions, a small synthetic smoke dataset, and a short evidence card.
+
+## Local setup
+
+```bash
+git clone https://github.com/snakerzr/clear-head.git
+cd clear-head
+uv sync
+uv run pre-commit install
+```
 
 ## Adding a new technique
 
-Start by copying `src/clear_head/technique_template/` into the appropriate school subpackage (for example `src/clear_head/cbt/<name>/`). Keep the same file layout:
+Start by copying `src/clear_head/technique_template/` into the appropriate school subpackage (for example `src/clear_head/cbt/<name>/`). Keep these required files; add any other files to the technique folder if needed:
 
 - `technique.py` — subclass of `BaseTechnique`; pass `self.llm_schema` to `generate_structured` and return `self.schema.model_validate(...)`
 - `models.py` — Pydantic result schema and `Case`. Result fields are plain types such as `str | None` or `list[str]`. Their descriptions are written in `[schema_description]` in `prompt.toml`.
-- `prompt.toml` — default `system_prompt` and a `[schema_description]` table whose keys match the result fields exactly
+- `prompt.toml` — default `system_prompt` and a `[schema_description]` table whose keys match the result fields exactly. Extra tables such as `[retrieval]` are allowed when the technique needs them.
 - `synthetic_cases.jsonl` — small local smoke dataset
 - `dataset.py` — subclass of `BaseDataset`
 - `card.md` — concise technique card (see below)
-- `__init__.py` — export `Technique`, the result model, `Case`, and `Dataset`
+- `__init__.py` — export `Technique`, the result model, `Case`, and `Dataset`. Extra exports are allowed.
 
 ```toml
 system_prompt = """You are a template technique.
@@ -25,7 +38,9 @@ Fill `summary` with one short sentence.
 summary = "Short structured summary of the input."
 ```
 
-Also add tests under `tests/` and list the technique in the `Available techniques` table in `README.md`.
+Also add tests under `tests/<school>/<technique>/` (shared tests stay in `tests/`) and list the technique in the `Techniques` list in `README.md`.
+
+If the technique needs optional extra behavior, prefer injection over a new runtime dependency: keep the default path lightweight, and let the caller pass their own object or function. `Technique(llm)` should still run with a minimal default, without extra setup. If the technique has such a hook, document a short usage example in `card.md`.
 
 ## Writing `card.md`
 
@@ -62,15 +77,16 @@ Allowed values:
 
 Keep the three core sections from `technique_template/card.md`:
 
-1. **Evidence & adaptation** — clinical origin, optional NLP/LLM transfer paper, honest limits/caveats, and what this package kept vs changed from the source.
-2. **Failure modes & prompt overrides** — errors specific to this technique, safety boundaries, and what is safe vs risky to change in `prompt.toml` (`system_prompt` and `[schema_description]`).
+1. **Evidence & adaptation** — clinical origin, optional NLP/LLM transfer paper, honest limits/caveats, and what this package kept vs changed from the source. In **Clinical source**, write what the source actually claims. Keep a paper's own evaluation criteria in the NLP/LLM transfer bullet. Use **Adapted here** for a worksheet adaptation. If the technique transfers a paper, you may split that into **Reproduced closely** and **Adapted / not reproduced here**.
+2. **Failure modes & prompt overrides** — errors specific to this technique, safety boundaries, and what is safe vs risky to change in `prompt.toml` (`system_prompt` and `[schema_description]`). Title the overrides block **Overriding `prompt.toml` (maintainer guidance, not clinician)**.
 3. **Evaluation & datasets** — one-line summary of `synthetic_cases.jsonl`, live evaluation status, and optional external datasets.
 
 Do not pad unused sections with placeholder lines:
 
 - Omit the `NLP / LLM transfer` bullet (or state in one line that none is mapped) when adapting a clinical worksheet directly.
+- Omit `Evidence limits` when there is no scored paper to transfer and `Live evals` already says the package is not benchmarked.
 - While `status: Draft`, keep `Live evals` to 1–2 lines describing what is planned. Replace it with a results table once you benchmark live models.
-- Omit the `External datasets` table (or write `None mapped yet.`) if no external dataset fits yet.
+- Omit the `External datasets` list (or write `None mapped yet.`) if no external dataset fits yet.
 
 ## Datasets
 
@@ -97,7 +113,7 @@ If you have created a dataset for `clear-head` (synthetic, curated, or clinician
 
 ### External (third-party) datasets
 
-For existing third-party public datasets, list them in the `External datasets` table of `card.md` (with the `Dataset.load(name)` identifier, source link, license, and schema/mapping gaps).
+For existing third-party public datasets, list them under `External datasets` in `card.md` (with the `Dataset.load(name)` identifier, source link, license, and schema/mapping gaps). Say once in the intro which names auto-download and which need a manual download. If a dataset uses a different label set, say which labels map, which are missing, and which extra labels are stored separately.
 
 - Implement `load_external(cls, name)` in `dataset.py` to download and map rows to `Case`.
 - Keep raw third-party dataset rows out of this repository.

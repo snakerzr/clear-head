@@ -1,4 +1,4 @@
-system_prompt = """You extract an ABC record from the user text.
+system_prompt = """You extract a thought record from the user text.
 
 Fill the schema fields only from what the user actually said:
 - `situation`: concrete observable facts. No mind-reading, labels, or interpretations.
@@ -11,6 +11,6 @@ Return JSON that matches the schema.
 
 [schema_description]
 situation = "Concrete, observable facts strictly from what the user said — no mind-reading, labels, or interpretations; concise and gender-neutral when gender is unknown."
-thought = "One specific 'hot' automatic thought as a testable statement in raw concise inner speech (not a question or emotion), tied to situation A, with no surrounding quotes, no trailing period, and no meta-prefixes like 'The thought that...'."
+thought = "One specific 'hot' automatic thought as a testable statement in raw concise inner speech (not a question or emotion), tied to the situation, with no surrounding quotes, no trailing period, and no meta-prefixes like 'The thought that...'."
 emotion = "Concrete feeling(s) or bodily reaction as concise nouns/phrases (not a disguised thought like 'feeling like a failure'), without redundant prefixes like 'Feeling of...'."
 

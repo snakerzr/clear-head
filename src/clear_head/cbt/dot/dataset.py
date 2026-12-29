@@ -15,27 +15,35 @@ CBT_BENCH_DISTORTIONS_URL = (
     "resolve/main/distortions_test.json"
 )
 
-_LABEL_TO_CODE: dict[str, DistortionId] = {
+# Source labels from thinking-traps (Sharma et al., ACL 2023) and
+# cbt-cd (CBT-Bench, NAACL 2025). Extra spellings are aliases.
+_LABEL_TO_CODE: dict[str, DistortionId | str] = {
+    # thinking-traps and cbt-cd
     "all-or-nothing thinking": DistortionId.AON,
-    "all or nothing thinking": DistortionId.AON,
-    "catastrophizing": DistortionId.CAT,
-    "catastrophising": DistortionId.CAT,
-    "magnification": DistortionId.CAT,
-    "disqualifying the positive": DistortionId.DQP,
-    "emotional reasoning": DistortionId.EMR,
-    "fortune telling": DistortionId.FTL,
-    "fortune-telling": DistortionId.FTL,
-    "labeling": DistortionId.LBL,
-    "labelling": DistortionId.LBL,
-    "mental filter": DistortionId.MFL,
-    "mind reading": DistortionId.MDR,
-    "overgeneralization": DistortionId.OVG,
-    "overgeneralisation": DistortionId.OVG,
-    "overgeneralizing": DistortionId.OVG,
-    "personalization": DistortionId.PRS,
-    "personalisation": DistortionId.PRS,
-    "personalizing": DistortionId.PRS,
-    "should statements": DistortionId.SHD,
+    "all or nothing thinking": DistortionId.AON,  # alias
+    "catastrophizing": DistortionId.CAT,  # thinking-traps
+    "catastrophising": DistortionId.CAT,  # alias
+    "magnification": DistortionId.CAT,  # cbt-cd
+    "disqualifying the positive": DistortionId.DQP,  # thinking-traps
+    "emotional reasoning": DistortionId.EMR,  # both
+    "fortune telling": DistortionId.FTL,  # thinking-traps
+    "fortune-telling": DistortionId.FTL,  # cbt-cd
+    "labeling": DistortionId.LBL,  # both
+    "labelling": DistortionId.LBL,  # alias
+    "mental filter": DistortionId.MFL,  # cbt-cd
+    "mind reading": DistortionId.MDR,  # both
+    "overgeneralization": DistortionId.OVG,  # both
+    "overgeneralisation": DistortionId.OVG,  # alias
+    "overgeneralizing": DistortionId.OVG,  # thinking-traps
+    "personalization": DistortionId.PRS,  # both
+    "personalisation": DistortionId.PRS,  # alias
+    "personalizing": DistortionId.PRS,  # thinking-traps
+    "should statements": DistortionId.SHD,  # both
+    # thinking-traps labels outside the 11-code set
+    "blaming": "OTH",
+    "comparing": "OTH",
+    "comparing and despairing": "OTH",
+    "negative feeling or emotion": "OTH",
 }
 
 
@@ -88,20 +96,20 @@ class Dataset(BaseDataset[Case]):
 
         rows: list[dict[str, object]] = []
         for idx, (text, labels) in enumerate(grouped.items(), start=1):
-            codes: list[DistortionId] = []
+            codes: list[DistortionId | str] = []
             has_not_distorted = False
             for label in labels:
                 if label == "not distorted":
                     has_not_distorted = True
                     continue
                 code = _LABEL_TO_CODE.get(label)
-                if code is not None and code not in codes:
+                if code is None:
+                    raise ValueError(f"Unknown thinking-trap label: {label}")
+                if code not in codes:
                     codes.append(code)
 
             if not codes and not has_not_distorted:
-                # Skip rows whose only labels (e.g. Blaming, Comparing) do not
-                # map to the 11 Burns codes so we do not mislabel them as non-distorted.
-                continue
+                raise ValueError(f"Thinking-trap row has no usable label: {text}")
 
             rows.append(
                 {
@@ -138,7 +146,7 @@ class Dataset(BaseDataset[Case]):
                 continue
 
             raw_labels = item.get("distortions") or []
-            codes: list[DistortionId] = []
+            codes: list[DistortionId | str] = []
             for label in raw_labels:
                 code = _LABEL_TO_CODE.get(str(label).strip().lower())
                 if code is not None and code not in codes:

@@ -1,7 +1,7 @@
 from pydantic import BaseModel, Field
 
 
-class EvidenceData(BaseModel):
+class EvidenceResult(BaseModel):
     """Evidence for and against a hot automatic thought."""
 
     evidence_for: list[str]

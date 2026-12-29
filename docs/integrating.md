@@ -1,10 +1,10 @@
 # Integrating clear-head
 
-Techniques call `llm.generate_structured`. The built-in client is `OpenAILLMClient(client=..., model=...)`, a thin wrapper around your own `AsyncOpenAI` instance. Configure API keys, `base_url`, retries, timeouts, and observability directly on `AsyncOpenAI`.
+Techniques call `llm.generate_structured`. Setup is two steps: create an `AsyncOpenAI` client, then pass it to `OpenAILLMClient(client=..., model=...)` as the mandatory keyword-only `client` argument. Configure API keys, `base_url`, retries, timeouts, and observability on `AsyncOpenAI`.
 
 ## OpenAI-compatible providers
 
-Pass a configured `AsyncOpenAI` (and optional `extra_body`) for OpenRouter, local servers, or proxies:
+Use `AsyncOpenAI()` with no arguments if `OPENAI_API_KEY` is set in the environment. For OpenRouter, Ollama, vLLM, or proxies, pass `api_key` and `base_url` to `AsyncOpenAI` (`https://openrouter.ai/api/v1` for OpenRouter, `http://localhost:11434/v1` for Ollama, or your vLLM server URL). Optional `extra_body` goes on `OpenAILLMClient`.
 
 ```python
 import os
@@ -12,25 +12,26 @@ from openai import AsyncOpenAI
 from clear_head.llm.openai import OpenAILLMClient
 
 # OpenRouter (require providers that support structured outputs)
-openrouter_sdk = AsyncOpenAI(
+client = AsyncOpenAI(
     api_key=os.environ["OPENROUTER_API_KEY"],
     base_url="https://openrouter.ai/api/v1",
     max_retries=2,
     timeout=30.0,
 )
-openrouter_llm = OpenAILLMClient(
-    client=openrouter_sdk,
+llm = OpenAILLMClient(
+    client=client,
     model="deepseek/deepseek-v4.1-flash-1214",
     extra_body={"provider": {"require_parameters": True}},
 )
 
 # Local OpenAI-compatible server (Ollama, vLLM, LM Studio, etc.)
-local_sdk = AsyncOpenAI(
+# Ollama: http://localhost:11434/v1 — vLLM: your server URL (typically ending in /v1)
+client = AsyncOpenAI(
     api_key="local",
     base_url="http://localhost:11434/v1",
 )
-local_llm = OpenAILLMClient(
-    client=local_sdk,
+llm = OpenAILLMClient(
+    client=client,
     model="qwen4:35b-a3b",
 )
 ```
@@ -68,10 +69,10 @@ async def on_response(response: httpx.Response) -> None:
     )
 
 
-sdk_client = AsyncOpenAI(
+client = AsyncOpenAI(
     http_client=httpx.AsyncClient(event_hooks={"response": [on_response]}),
 )
-llm = OpenAILLMClient(model="gpt-6-luna", client=sdk_client)
+llm = OpenAILLMClient(client=client, model="gpt-6-luna")
 ```
 
 ## Your own LLM client
