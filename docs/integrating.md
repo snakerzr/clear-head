@@ -38,17 +38,17 @@ llm = OpenAILLMClient(
 
 ## Tracking usage, cost, and raw responses
 
-`clear-head` keeps technique outputs as plain Pydantic models and leaves observability, retries, and billing at the transport boundary. Pass a configured `AsyncOpenAI` with `httpx` event hooks to capture token usage, OpenRouter `cost`, `finish_reason`, and per-request latency (including SDK retries and errors):
+`clear-head` keeps technique outputs as plain Pydantic models and leaves observability, retries, and billing at the transport boundary. Pass a configured `AsyncOpenAI` with `httpx2` event hooks to capture token usage, OpenRouter `cost`, `finish_reason`, and per-request latency (including SDK retries and errors):
 
 ```python
-import httpx
+import httpx2
 from openai import AsyncOpenAI
 from clear_head.llm.openai import OpenAILLMClient
 
 records: list[dict[str, object]] = []
 
 
-async def on_response(response: httpx.Response) -> None:
+async def on_response(response: httpx2.Response) -> None:
     await response.aread()
     if not response.headers.get("content-type", "").startswith("application/json"):
         return
@@ -70,7 +70,7 @@ async def on_response(response: httpx.Response) -> None:
 
 
 client = AsyncOpenAI(
-    http_client=httpx.AsyncClient(event_hooks={"response": [on_response]}),
+    http_client=httpx2.AsyncClient(event_hooks={"response": [on_response]}),
 )
 llm = OpenAILLMClient(client=client, model="gpt-6-luna")
 ```
