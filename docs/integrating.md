@@ -75,9 +75,19 @@ client = AsyncOpenAI(
 llm = OpenAILLMClient(client=client, model="gpt-6-luna")
 ```
 
+## Errors
+
+`OpenAILLMClient` maps provider failures to library errors. `str(error)` is safe to log: messages do not include user text, model output, provider error text, or refusal text. When the provider supplies them, `error.status_code` and `error.request_id` are set. Callers can inspect `error.status_code` to tell provider errors apart, for example 401, 403, or 429. Catch the more specific types first, because they subclass `LLMError`.
+
+- `LLMRefusalError` — the model refused, or a content filter blocked the response.
+- `LLMStructuredOutputError` — the payload is missing, truncated, or does not match the schema.
+- `LLMError` — provider, network, timeout, empty-choices, or empty-text failure, including HTTP 401, 403, and 429.
+
+Inspect raw provider bodies only at the transport boundary, for example with the `httpx2` hooks above. Configure retries and timeouts on `AsyncOpenAI`. The library does not retry.
+
 ## Your own LLM client
 
-Subclass `LLMClient` and implement both methods. `generate_structured` must return an instance of the `schema` it was given. Raise `LLMRefusalError` when the model refuses, `LLMStructuredOutputError` when the payload does not match the schema, and `LLMError` for anything else. Configure retries and timeouts in your underlying SDK client.
+Subclass `LLMClient` and implement both methods. `generate_structured` must return an instance of the `schema` it was given. Raise `LLMRefusalError` when the model refuses or a content filter blocks the response, `LLMStructuredOutputError` when the payload is missing, truncated, or invalid, and `LLMError` for anything else. Set `status_code` and `request_id` on `LLMError` when the provider supplies them. Keep `str(error)` free of user text, model output, provider error text, and refusal text. Configure retries and timeouts in your underlying SDK client.
 
 ```python
 from pydantic import BaseModel
