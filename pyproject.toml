@@ -65,6 +65,9 @@ target-version = "py312"
 line-length = 88
 src = ["src", "tests"]
 
+[tool.ty.src]
+exclude = ["**/*.ipynb"]
+
 [tool.ruff.lint]
 select = ["E", "F", "I", "UP", "B"]
 ignore = ["E501"]
