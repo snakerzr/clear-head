@@ -8,3 +8,7 @@
 {"id": "plan-change", "text": "They moved the appointment to Friday. My Thursday plan is ruined. I feel annoyed.", "situation": "appointment moved to Friday", "thought": "my Thursday plan is ruined", "emotion": "annoyed"}
 {"id": "empty-fridge", "text": "I got home late and there is almost no food in the fridge. I never plan ahead. I feel tired.", "situation": "got home late and the fridge is almost empty", "thought": "I never plan ahead", "emotion": "tired"}
 {"id": "walked-past", "text": "My colleague walked past without saying hello. They dislike me. I feel hurt.", "situation": "colleague walked past without saying hello", "thought": "they dislike me", "emotion": "hurt"}
+{"id": "no-thought", "text": "My manager did not reply for two hours. I feel anxious.", "situation": "manager did not reply for two hours", "thought": null, "emotion": "anxious"}
+{"id": "no-emotion", "text": "My manager did not reply for two hours. I think I am getting fired.", "situation": "manager did not reply for two hours", "thought": "I am getting fired", "emotion": null}
+{"id": "no-situation", "text": "I think I am getting fired. I feel anxious.", "situation": null, "thought": "I am getting fired", "emotion": "anxious"}
+{"id": "feel-like-failure", "text": "The project missed the deadline. I feel like a failure.", "situation": "the project missed the deadline", "thought": "I feel like a failure", "emotion": null}

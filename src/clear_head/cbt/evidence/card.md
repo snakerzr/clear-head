@@ -4,32 +4,30 @@ school: CBT
 task: extraction
 source_evidence: Established clinical technique
 status: Draft
-schema: EvidenceData
+schema: EvidenceResult
 language: en
 ---
 
 # Evidence for and against
 
-Takes a short user text and returns `EvidenceData`: lists of points that support a hot thought and points that contradict or soften it.
+Takes a short user text and returns `EvidenceResult`: lists of points that support a hot thought and points that contradict or soften it.
 Not a diagnosis, therapy session, or safety/crisis assessment.
 
 ## Evidence & adaptation
 
-- **Clinical source:** Aaron T. Beck, A. John Rush, Brian F. Shaw, & Gary Emery (1979), *Cognitive Therapy of Depression* (thought-record work: examine evidence for and against the automatic thought); David D. Burns (1999, rev. ed.), *Feeling Good: The New Mood Therapy* ([feelinggood.com](https://feelinggood.com/)) — "examine the evidence" as a CBT self-help method for testing a belief against facts on both sides.
+- **Clinical source:** Aaron T. Beck, A. John Rush, Brian F. Shaw, Gary Emery, Robert J. DeRubeis, & Steven D. Hollon (2024), *Cognitive Therapy of Depression* (2nd ed.) — examine the evidence for and against a belief. Dennis Greenberger & Christine A. Padesky (2016), *Mind Over Mood: Change How You Feel by Changing the Way You Think* (2nd ed.) — Thought Record columns for evidence that supports the hot thought and evidence that does not support it. This technique extracts those two evidence lists.
 - **NLP / LLM transfer:** None mapped yet — direct structured-extraction adaptation of the clinical evidence worksheet rather than a transfer from a single benchmarked NLP paper.
-- **Related technique:** [`clear_head.cbt.dot`](../dot/card.md) uses contrastive reasoning (DoT S2) as a free-text step toward distortion labels. This package returns the two evidence lists themselves as the thought-record artifact. Use DoT when the task is distortion classification; use this technique when the task is collecting stated evidence for and against.
-- **Evidence limits:** Ordinary speech often mixes a thought with reasons, and one paragraph may contain several candidate thoughts. One structured LLM call over static text is not an interactive Socratic evidence dialogue.
-- **Adapted here:** Kept the two-sided evidence split (`evidence_for`, `evidence_against`). Changed to one `EvidenceData` structured call with an English prompt where missing sides stay empty lists instead of being inferred, preventing the model from adding unstated facts or its own counter-arguments.
+- **Adapted here:** Kept the two evidence lists (`evidence_for`, `evidence_against`). Changed to one `EvidenceResult` structured call. A side missing from the text stays `[]`.
 
 > Strong clinical or NLP literature does not make this LLM implementation clinically valid.
 
 ## Failure modes & prompt overrides
 
 - **Typical model errors:** Inventing evidence the user did not state; putting the model's own counter-arguments into `evidence_against`; splitting one short remark into several bullets; mixing the hot thought itself into an evidence list.
-- **Safety boundary:** Do not show outputs to end users without an external crisis/safety layer (crisis, self-harm, acute danger). Present outputs as LLM draft extractions, not clinical assessments. Do not treat realistic grief or grounded concern as a cue to manufacture counter-evidence.
-- **Overriding `prompt.toml`:**
+- **Safety boundary:** Do not show outputs to end users without an external crisis/safety layer (crisis, self-harm, acute danger).
+- **Overriding `prompt.toml` (maintainer guidance, not clinician):**
   - *Safer to change:* tone, examples, wording of `system_prompt`, wording of `[schema_description]`.
-  - *Risky to change:* task definition, field meaning in either `system_prompt` or `[schema_description]`, the rule that a missing side is an empty list, and the rule against inventing unstated evidence or the model's own counter-arguments.
+  - *Risky to change:* task definition, field meaning in either `system_prompt` or `[schema_description]`, empty-list handling, and the rule against inventing unstated evidence or the model's own counter-arguments.
 
 ## Evaluation & datasets
 

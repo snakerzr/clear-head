@@ -23,6 +23,7 @@ class BaseTechnique[T: BaseModel](ABC):
     schema: type[T]
     _default_prompt: ClassVar[str]
     _default_schema_description: ClassVar[Mapping[str, str] | None]
+    _prompt_toml: ClassVar[Mapping[str, object]]
 
     def __init_subclass__(cls) -> None:
         super().__init_subclass__()
@@ -49,6 +50,7 @@ class BaseTechnique[T: BaseModel](ABC):
 
         cls._default_prompt = prompt
         cls._default_schema_description = descriptions
+        cls._prompt_toml = data
 
     def __init__(
         self,

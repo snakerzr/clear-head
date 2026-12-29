@@ -51,6 +51,15 @@ Strict rules:
 Return JSON that matches the schema.
 """
 
+[retrieval]
+header = "Retrieved reference examples (use only for style and reasoning guidance; do not copy their facts into the user's fields):"
+example = """Example {idx}:
+Situation: {situation}
+Thought: {thought}
+Reframe: {reframe}"""
+user = """User text:
+{text}"""
+
 [schema_description]
 situation = "Concrete, observable situation extracted strictly from what the user said, without inventing unstated facts; null if no situation is stated."
 thought = "The negative automatic thought extracted from what the user said; null if no negative thought is stated."

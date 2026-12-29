@@ -26,4 +26,5 @@ jobs:
       - run: uv run ty check
       - run: uv run pytest
       - run: uv build
+      - run: uvx twine check dist/*
       - run: uv publish --trusted-publishing always
